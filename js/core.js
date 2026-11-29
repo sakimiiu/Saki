@@ -363,18 +363,6 @@ function normalizeApps(){
   if(p)layout.push({k:"app",id,x:p.x,y:p.y,w:1,h:1,p:p.p});
   else if(dock.length<4)dock.push(id);
  });
- if(!S.glassV2){
-  S.glassV2=1;
-  const appsIn=layout.filter(o=>o.k==="app");
-  layout.splice(0,layout.length);
-  layout.push({k:"widget",id:"w_glass",type:"glass",x:0,y:0,w:4,h:4});
-  const slots=[];for(let y=4;y<GRID_ROWS;y++)for(let x=0;x<GRID_COLS;x++)slots.push({x,y});
-  appsIn.forEach((a,i)=>{
-   const s=slots[i];
-   if(s)layout.push({k:"app",id:a.id,x:s.x,y:s.y,w:1,h:1});
-   else if(dock.length<4)dock.push(a.id);
-  });
- }
  if(!layout.some(o=>o.k==="widget"&&o.type==="weather")){const p=findFreeAny(layout,2,2,0,2,0);if(p)layout.push({k:"widget",id:"w_weather",type:"weather",x:p.x,y:p.y,w:2,h:2,p:p.p})}
  if(!dock.length){
   ["list","x","ig"].forEach(id=>{if(dock.includes(id))return;dock.push(id);const i=layout.findIndex(o=>o.k==="app"&&o.id===id);if(i>=0)layout.splice(i,1)});
@@ -4222,7 +4210,19 @@ function migratePrompt(){
 
 /* ===== 恢复：histTxt / ensureCast / seedTester ===== */
 const histTxt=x=>{if(!x)return "";const q=x.q?("（回复「"+x.q.who+"："+x.q.t+"」）"):"";const body=x.sticker?"[表情]":(x.t||(x.img?"[图片]":"")||"");return (q+body).trim()};
+function sanitizeLayout(){
+ const WT={clock:1,weather:1,photos:1,calendar:1,linechat:1,profile:1};
+ const L=S.ui&&S.ui.layout;
+ if(!Array.isArray(L))return;
+ for(let i=L.length-1;i>=0;i--){
+  const o=L[i];
+  if(o.k==="widget"&&!WT[o.type]){L.splice(i,1);continue}
+  if(o.type==="profile"){o.w=3;o.h=4;o.x=Math.min(o.x||0,GRID_COLS-3);o.y=Math.min(o.y||0,GRID_ROWS-4)}
+ }
+}
 function ensureCast(){
+ sanitizeLayout();
+
  if(S.pfResizeV!==1){S.pfResizeV=1;(S.ui&&S.ui.layout||[]).forEach(o=>{if(o.type==="profile"){o.w=3;o.h=4;o.x=Math.min(o.x||0,4-o.w);o.y=Math.min(o.y||0,6-o.h)}});save()}
 
  if(!Array.isArray(S.chars))S.chars=[];

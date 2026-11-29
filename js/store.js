@@ -174,11 +174,13 @@ window.addEventListener('online',__offlineUI);
 window.addEventListener('offline',__offlineUI);
 function __swRegister(){
   if(!('serviceWorker' in navigator))return;
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;
       nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){
         const bar=document.createElement('div');bar.id='updbar';bar.innerHTML='有新版本可用，<b>点此刷新</b>';
         bar.onclick=()=>{try{nw.postMessage('skip-waiting')}catch(e){}location.reload()};
         document.body.appendChild(bar)}})});
   }).catch(()=>{});
+  setInterval(()=>{try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update())}catch(e){}},60*60*1000);
+  setTimeout(()=>{try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update())}catch(e){}},3000);
 }
