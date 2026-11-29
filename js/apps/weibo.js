@@ -39,8 +39,8 @@ let WBB=false,XHSB=false;
 function wbData(){S.wb=S.wb||{};S.wb.posts=S.wb.posts||[];return S.wb}
 function xhsData(){S.xhs=S.xhs||{};S.xhs.notes=S.xhs.notes||[];return S.xhs}
 function socialChars(){const seen={},out=[];(S.chars||[]).forEach(c=>{if(c.line===false)return;const k=memOf(c);if(seen[k])return;seen[k]=1;out.push(c)});return out}
-function wbName(p){if(p.who==="user")return S.user.name||"我";if(String(p.who).indexOf("p:")===0){const q=personOf(String(p.who).slice(2));return q?q.stage:"?"}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return c?c.name:"?"}
-function wbAv(p){if(p.who==="user")return av(S.user,40);if(String(p.who).indexOf("p:")===0){const q=personOf(String(p.who).slice(2));return av({name:q?q.stage:"?",emoji:"🎮"},40)}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return av(c||{name:"?",emoji:"👤"},40)}
+function wbName(p){if(p.who==="user")return S.user.name||"我";if(String(p.who).indexOf("p:")===0){const _pid=String(p.who).slice(2);const _card=(S.chars||[]).find(c=>c.wbId===_pid);if(_card)return _card.name;const q=personOf(_pid);return q?q.stage:"?"}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return c?c.name:"?"}
+function wbAv(p){if(p.who==="user")return av(S.user,40);if(String(p.who).indexOf("p:")===0){const _pid=String(p.who).slice(2);const _card=(S.chars||[]).find(c=>c.wbId===_pid);if(_card)return av(_card,40);const q=personOf(_pid);return av({name:q?q.stage:"?",emoji:"🎮"},40)}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return av(c||{name:"?",emoji:"👤"},40)}
 async function wbGen(force){
  if(WBB)return;if(!textReady()){if(force)toast("请先配置文本 API");return}
  WBB=true;if(force)toast("正在生成微博…");
@@ -51,6 +51,7 @@ async function wbGen(force){
   const r=await callAI(sys,[{role:"user",content:"生成 3 条微博。"}],"微博",undefined,memKey(cs[0]));
   const d=wbData();
   parseArr(r||"").forEach((x,i)=>{const c=cs.find(y=>y.name===x.who)||cs[0];const tx=String(x.text||"").trim();if(!tx)return;
+   try{logEv("wb","post",tx,[c.id])}catch(e){}
    d.posts.unshift({id:"wb"+Date.now()+i,who:"c:"+c.id,text:tx,ts:Date.now()-i*60000,likes:Math.floor(Math.random()*260)+3,reps:Math.floor(Math.random()*40),cmts:Math.floor(Math.random()*20)})});
   d.posts=d.posts.slice(0,60);save()
  }catch(e){if(force)toast("生成失败："+String(e&&e.message||e).slice(0,40))}

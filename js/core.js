@@ -653,6 +653,17 @@ async function memBlock(memId, msgs) {
   const cid = String(memId).split(":").slice(1).join(":");
   const st = S.mem && S.mem.struct && S.mem.struct[memId];
   if (st) { const ctx = memoryContext(st); if (ctx) parts.push(ctx); }
+  try{
+   const _cid2=String(memId).split(":").slice(1).join(":");
+   const _ids=(S.chars||[]).filter(c=>memOf(c)===_cid2).map(c=>c.id);
+   const _pid=(S.chars||[]).filter(c=>memOf(c)===_cid2).map(c=>c.wbId).filter(Boolean);
+   const _wb=(S.wb&&S.wb.posts)||[];
+   const _mine=_wb.filter(x=>_ids.some(id=>x.who==="c:"+id)||_pid.some(pid=>x.who==="p:"+pid)).slice(0,4);
+   if(_mine.length) parts.push("【TA 在微博】\n"+_mine.map(x=>"- "+evDay(x.ts)+" "+String(x.text||"").slice(0,90)).join("\n"));
+   const _cmts=[];_wb.forEach(x=>{if(_ids.some(id=>x.who==="c:"+id)||_pid.some(pid=>x.who==="p:"+pid))(x.comments||[]).forEach(cm=>_cmts.push("- "+(cm.who==="user"?"用户":String(cm.who).slice(2))+"："+String(cm.text||"").slice(0,40)))});
+   if(_cmts.length) parts.push("【微博评论】\n"+_cmts.slice(-4).join("\n"));
+  }catch(e){}
+
   const q = memWords((msgs || []).slice(-3).map(m => m.content || "").join(" ") + " " + cid);
   const _ids = (S.chars || []).filter(c => memOf(c) === cid).map(c => c.id);
   const _all = [];
@@ -1025,7 +1036,7 @@ function fitHomeClear(){
  const over=hp.getBoundingClientRect().bottom-(dk.getBoundingClientRect().top-34);
  if(over>0)hp.style.marginBottom=Math.ceil(over)+"px";
 }
-function fitHomeIcons(){fitHomeClear();const g=document.querySelector(".homegrid");if(!g)return;const h=document.querySelector(".home");if(!h)return;const r=g.getBoundingClientRect(),cw=r.width/4,ch=r.height/6,cellH=ch,font=Math.max(9,Math.min(13,ch*.145)),gap=Math.max(1,Math.min(3,ch*.035)),labelH=font*1.15+gap+2,s=Math.max(28,Math.min(102,Math.min(cw-2,cellH-labelH-(parseFloat(getComputedStyle(h).getPropertyValue("--icgap"))||gap)-2))),rad=Math.max(10,Math.min(20,s*.28));h.style.setProperty("--icsize",s+"px");h.style.setProperty("--docksize",s+"px");h.style.setProperty("--icgap",gap+"px");h.style.setProperty("--icfont",font+"px");h.style.setProperty("--icradius",rad+"px");fitHomeClear();positionDots()}
+function fitHomeIcons(){fitHomeClear();const g=document.querySelector(".homegrid");if(!g)return;const h=document.querySelector(".home");if(!h)return;const r=g.getBoundingClientRect(),cw=r.width/4,ch=r.height/6,cellH=ch,font=Math.max(9,Math.min(13,ch*.145)),gap=Math.max(1,Math.min(3,ch*.035)),labelH=font*1.15+gap+2,s=Math.max(26,Math.min(96,Math.min(cw-2,cellH-labelH-(parseFloat(getComputedStyle(h).getPropertyValue("--icgap"))||gap)-2))),rad=Math.max(10,Math.min(20,s*.28));h.style.setProperty("--icsize",s+"px");h.style.setProperty("--docksize",s+"px");h.style.setProperty("--icgap",gap+"px");h.style.setProperty("--icfont",font+"px");h.style.setProperty("--icradius",rad+"px");fitHomeClear();positionDots()}
 function homeDown(e){if(e.button&&e.button!==0)return;const t=e.target&&e.target.closest&&e.target.closest("[data-kind],button,.icon-add,.icon-done,.wdel,.spk,input,textarea,select");if(t)return;clearTimeout(HOMEPRESS&&HOMEPRESS.t);HOMEPRESS={x:e.clientX,y:e.clientY,t:setTimeout(()=>{HOMEPRESS=null;enterIconEdit()},500)}}function homeAppClick(id){if(ICON_EDIT)return;if(id==="list"||id==="qq"){S.ui.skin="qq";save();applyUI();go("list",{tab:"chat"});return}go(id)}
 function enterIconEdit(){
  if(ICON_EDIT)return;
@@ -1033,9 +1044,13 @@ function enterIconEdit(){
  const h=document.querySelector(".home");
  if(h){
   h.classList.add("icon-edit");addEditPage();try{fitHomeIcons()}catch(e){}document.querySelectorAll(".homegrid").forEach(g=>g.classList.add("edit"));
-  if(!document.getElementById("iconAdd")){const a=document.createElement("div");a.id="iconAdd";a.className="icon-add";a.textContent="＋";a.onclick=showWidgetPicker;h.appendChild(a)}
-  if(!document.getElementById("iconDone")){const b=document.createElement("div");b.id="iconDone";b.className="icon-done";b.textContent="完成";b.onclick=endIconEdit;h.appendChild(b)}
-  if(!document.getElementById("editHint")){const e=document.createElement("div");e.id="editHint";e.className="edit-hint";e.textContent="按住拖动 · 拖到边缘翻页";h.appendChild(e)}
+  if(!document.getElementById("editbar")){
+   const bar=document.createElement("div");bar.id="editbar";bar.className="editbar";
+   const a=document.createElement("div");a.id="iconAdd";a.className="icon-add";a.textContent="＋";a.onclick=showWidgetPicker;
+   const e=document.createElement("div");e.id="editHint";e.className="edit-hint";e.textContent="按住拖动 · 拖到边缘翻页";
+   const b=document.createElement("div");b.id="iconDone";b.className="icon-done";b.textContent="完成";b.onclick=endIconEdit;
+   bar.appendChild(a);bar.appendChild(e);bar.appendChild(b);h.appendChild(bar);
+  }
  }
  document.querySelectorAll(".gitem,.dock .ic").forEach(x=>x.classList.add("jiggle"));
  document.querySelectorAll(".gitem.app").forEach(el=>{if(el.dataset.id==="set"||el.querySelector(".appdel"))return;const d=document.createElement("span");d.className="wdel appdel";d.textContent="−";d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();removeApp(el.dataset.id)};el.appendChild(d)});
@@ -1048,7 +1063,7 @@ function enterIconEdit(){
 }
 function endIconEdit(){
  ICON_EDIT=false;
- const a=document.getElementById("iconAdd");if(a)a.remove();
+ const _bar=document.getElementById("editbar");if(_bar)_bar.remove();const a=document.getElementById("iconAdd");if(a)a.remove();
  const b=document.getElementById("iconDone");if(b)b.remove();
  const eh=document.getElementById("editHint");if(eh)eh.remove();
  const h=document.querySelector(".home");if(h)h.classList.remove("icon-edit");try{fitHomeIcons()}catch(e){}document.querySelectorAll(".homegrid").forEach(g=>g.classList.remove("edit"));
@@ -1303,7 +1318,7 @@ function nav(l,title,r,lf,rf,cls){return `<div class="nav${cls?" "+cls:""}"><but
 /* ==================== 视图渲染 ==================== */
 // 纯展示页面：只需要渲染对应视图
 /* route fallback */
-const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
+const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,wblink:vWbLink,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
 const CHATVIEWS=["list","chat","gchat","cset","lset","lbeau","lapi","lineme","gnew","gset","favs","call","feed"];
 function render(){
  const _app=document.getElementById("app");if(_app)_app.dataset.chatapp=CHATVIEWS.indexOf(V.n)>=0?SKIN():"";
@@ -3303,7 +3318,7 @@ function vLkFont(){const U=S.ui,fs=Math.round((U.fs||1)*100);return lkNav("字�
 function vLkMode(){const U=S.ui;return lkNav("显示模式")+lkPv()+`<div class="body set"><div class="gh">显示模式</div><div class="grp" style="display:flex;gap:8px;padding:12px 14px">${[["auto","跟随系统"],["light","浅色"],["dark","深色"]].map(x=>ltChip(x[1],U.mode===x[0],`S.ui.mode='${x[0]}';save();applyUI();render()`)).join("")}</div>
  <div class="gh">主题色</div><div class="grp" style="display:flex;gap:14px;padding:14px;flex-wrap:wrap">${THEMES.map((t,i)=>`<div onclick="S.ui.theme=${i};S.ui.themeHex='';save();applyUI();render()" style="text-align:center;font-size:calc(11px * var(--fs,1));color:var(--tx2)"><div style="width:44px;height:44px;border-radius:50%;margin-bottom:4px;background:linear-gradient(135deg,${t.a} 50%,${t.b} 50%);box-shadow:0 0 0 ${U.theme===i?2:0}px var(--card),0 0 0 ${U.theme===i?4:0}px ${t.a}"></div>${t.n}</div>`).join("")}</div>
  <div class="gh">自定义主题色</div><div class="grp"><input class="f" placeholder="#000000" value="${esc(U.themeHex||"")}" oninput="S.ui.themeHex=this.value;save();applyUI()"></div><div class="gf">主题色会同时改变按钮、标签栏和我发出的气泡颜色。</div><div style="height:40px"></div></div>`}
-function vLkIcon(){return lkNav("App 图标")+lkPv()+`<div class="body set"><div class="grp">${["list","x","ig","cal","book","set"].map(id=>`<div class="row" onclick="pickAppIcon('${id}')"><div class="t"><b>${appLabel(id)}</b><span>${S.ui.icons[id]?"自定义图标 · 点击更换":"点击上传图片替换图标"}</span></div><span style="display:flex;align-items:center;gap:10px">${S.ui.icons[id]?`<span onclick="event.stopPropagation();clearAppIcon('${id}')" style="font-size:calc(12px * var(--fs,1));color:#ff3b30">移除</span>`:""}<span class="iconprev">${appIcon(id)}</span>${I.chev}</span></div>`).join("")}</div><input id="appIconFile" type="file" accept="image/*" hidden onchange="upAppIcon(this)"><div style="height:40px"></div></div>`}
+function vLkIcon(){return lkNav("App 图标")+lkPv()+`<div class="body set"><div class="grp">${["list","qq","wb","xhs","circle","today","cal","book","suki","diary","music","map","oracle","kook","theater","set"].map(id=>`<div class="row" onclick="pickAppIcon('${id}')"><div class="t"><b>${appLabel(id)}</b><span>${S.ui.icons[id]?"自定义图标 · 点击更换":"点击上传图片替换图标"}</span></div><span style="display:flex;align-items:center;gap:10px">${S.ui.icons[id]?`<span onclick="event.stopPropagation();clearAppIcon('${id}')" style="font-size:calc(12px * var(--fs,1));color:#ff3b30">移除</span>`:""}<span class="iconprev">${appIcon(id)}</span>${I.chev}</span></div>`).join("")}</div><input id="appIconFile" type="file" accept="image/*" hidden onchange="upAppIcon(this)"><div style="height:40px"></div></div>`}
 function newCard(){EC=defaultCard();EC.id="card"+Date.now();go("cedit",{isNew:1})}
 function editCard(id){const c=(S.cards||[]).find(x=>x.id===id);if(!c)return;EC=clone(c);go("cedit",{id})}
 function saveCard(){if(!EC)return;if(!String(EC.name||"").trim())EC.name="未命名角色";if(EC.charId)S.cards.forEach(x=>{if(x.id!==EC.id&&x.charId===EC.charId)x.charId=""});const i=S.cards.findIndex(x=>x.id===EC.id);if(i>=0)S.cards[i]=EC;else S.cards.push(EC);save();EC=null;go("cards")}
@@ -3315,7 +3330,7 @@ function vCEdit(){
  return nav("取消",V.isNew?"新角色卡":"编辑角色卡","完成","go('cards')","saveCard()")+`<div class="body set">
  <div class="pcard"><h3>角色名</h3><input class="f" placeholder="如：小春" value="${esc(c.name)}" oninput="EC.name=this.value"></div>
 
- <div class="gh">账号（加好友用）</div><div class="grp"><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">手机号</span><input class="f" style="flex:1" placeholder="10000001" value="${esc(c.phone||"")}" oninput="EC.phone=this.value"></div><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">QQ号</span><input class="f" style="flex:1" placeholder="12345678" value="${esc(c.qq||"")}" oninput="EC.qq=this.value"></div></div><div class="gh">核心角色设定</div>
+ <div class="gh">账号（加好友用）</div><div class="grp"><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">手机号</span><input class="f" style="flex:1" placeholder="10000001" value="${esc(c.phone||"")}" oninput="EC.phone=this.value"></div><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">QQ号</span><input class="f" style="flex:1" placeholder="12345678" value="${esc(c.qq||"")}" oninput="EC.qq=this.value"></div></div><div class="gh">公开身份</div><div class="grp"><div class="row" onclick="V.n='wblink';render()"><div class="t"><b>微博身份</b><span>${c.wbId?((personById(c.wbId)||{}).stage||"已绑定"):"未绑定 · 点此选择"}</span></div><span class="chev">${I.chev}</span></div></div><div class="gh">核心角色设定</div>
  <div class="pcard"><textarea rows="7" placeholder="身高外貌、性格、动机、恐惧、说话风格、口头禅、禁用词、行为底线、日常作息…都写在这里" oninput="EC.core=this.value">${esc(c.core||"")}</textarea>
   <div style="display:flex;gap:8px;padding:12px 0 0"><button class="pill" style="flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:calc(14px * var(--fs,1))" onclick="$('#cardimp').click()">导入文件</button><button class="pill" style="flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:calc(14px * var(--fs,1))" onclick="EC.core='';render()">清空</button></div>
   <input id="cardimp" type="file" accept=".txt,.md,.json,text/plain,application/json" hidden onchange="cardImport(this)">
@@ -4270,4 +4285,19 @@ function qqDrawer(){
     '</div></div>';
   document.getElementById('phone').appendChild(d);
   requestAnimationFrame(()=>d.classList.add('on'));
+}
+
+/* 微博身份绑定 */
+function personById(id){return (S.people||{})[id]||null}
+function cardByWb(id){return (S.chars||[]).find(c=>c.wbId===id)||null}
+function vWbLink(){
+ const q=String(V.wbq||"").trim();
+ const list=Object.values(S.people||{}).filter(p=>p&&p.stage&&(!q||String(p.stage).includes(q))).slice(0,60);
+ const cur=EC&&EC.wbId;
+ const rows=list.map(p=>{
+  const owner=cardByWb(p.id);
+  const on=cur===p.id;
+  return '<div class="row" onclick="EC.wbId=\''+p.id+'\';V.n=\'cedit\';render();toast(\'已绑定 '+esc(p.stage).replace(/'/g,"")+'\')"><div class="t"><b>'+esc(p.stage)+'</b><span>'+esc(p.team||p.role||"选手")+(owner?' · 已绑定 '+esc(owner.name):'')+'</span></div><span style="color:'+(on?'var(--blue)':'var(--tx2)')+'">'+(on?'已选':'')+'</span></div>';
+ }).join("")||'<div class="row" style="cursor:default"><span style="color:var(--tx2)">没有匹配的人</span></div>';
+ return nav(I.back+" 角色卡","微博身份","","go('cedit')")+'<div class="body set"><div class="grp"><div class="row" style="cursor:default"><input class="f" placeholder="搜索昵称…" value="'+esc(q)+'" oninput="V.wbq=this.value;render()"></div></div><div class="gh">选择这个人就是这张卡</div><div class="grp">'+rows+'</div><div class="grp"><div class="row danger" onclick="EC.wbId=null;V.n=\'cedit\';render()"><div class="t"><b>解除绑定</b></div></div></div><div class="gf">绑定后：微博上这个人显示为这张卡，聊天与微博共用同一份记忆。</div><div style="height:40px"></div></div>';
 }
