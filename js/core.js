@@ -272,7 +272,7 @@ const WIDGETS={
  calendar:{label:"日历",w:2,h:2},
 
  linechat:{label:"聊天",w:2,h:2},
- profile:{label:"资料卡",w:3,h:4}
+ profile:{label:"资料卡",w:4,h:3}
 };
 function defaultWidgets(){return []}
 function clampInt(v,a,b){v=Math.round(+v||0);return Math.max(a,Math.min(b,v))}
@@ -325,14 +325,15 @@ function tidyHome(){
 }
 function normalizeApps(){
  if(S.ui.noConV!==1){S.ui.noConV=1;S.ui.layout=(S.ui.layout||[]).filter(o=>o.id!=="con"&&o.id!=="tpl"&&o.id!=="list"&&o.id!=="x"&&o.id!=="ig"&&o.id!=="wx")}
- if(S.ui.nowid!==1){S.ui.layout=(S.ui.layout||[]).filter(o=>o.k!=="widget");S.ui.nowid=1}
  if(!S.bw){S.bw=1;S.ui.theme=5;S.ui.themeHex="";try{applyUI()}catch(e){}}
  if(!S.ui.layoutV||S.ui.layoutV<2){
   S.ui.layout=(S.ui.layout||[]).map(o=>o.k==="app"?{...o,w:1,h:1}:o);
  }
  const oldDock=Array.isArray(S.ui.dock)?S.ui.dock.slice():[];
  const dock=[],seen=new Set(),hidden=Array.isArray(S.hiddenApps)?S.hiddenApps:[];
- oldDock.forEach(id=>{if(APP_IDS.includes(id)&&!hidden.includes(id)&&!seen.has(id)&&dock.length<4){seen.add(id);dock.push(id)}});
+ oldDock.forEach(id=>{const ok=(id==="list")||APP_IDS.includes(id);if(ok&&id!=="x"&&id!=="ig"&&!hidden.includes(id)&&!seen.has(id)&&dock.length<4){seen.add(id);dock.push(id)}});
+ if(!dock.length)dock.push("list");
+ ["wb","xhs","set"].forEach(id=>{if(dock.length<3&&!dock.includes(id))dock.push(id)});
  if(!S.ui.layoutV){
   const layout=defaultWidgets();
   const oldHome=Array.isArray(S.ui.home)?S.ui.home.slice():[];
@@ -402,7 +403,7 @@ function vPfSet(){const sub=V.pfsub||"text",cr=(l,k)=>rowL(l,`<input type="color
  if(sub==="text")body=`<div class="grp"><input class="f" placeholder="昵称" value="${esc(pf("name"))}" oninput="pfSet('name',this.value,1)" onchange="render()"><textarea class="f" rows="5" placeholder="简介（每行一句）" oninput="pfSet('bio',this.value,1)" onchange="render()">${esc(pf("bio"))}</textarea></div>`;
  else if(sub==="img")body=`<div class="grp">${pfImgRow("顶部背景图","banner",800,0)}${pfImgRow("头像图片","avatar",300,0)}${pfImgRow("头像周围星星","sparkle",120,1,1)}${pfImgRow("小兔子","bunny",200,1)}</div><div class="gf">每一项都可以粘贴图片链接或上传本地图片。</div>`;
  else body=`<div class="grp">${cr("头像边框颜色","ring")}${cr("下方信息区颜色","color")}${rowL("下方信息区磨砂度",`<input type="range" min="0" max="40" value="${pf("blur")}" style="width:46%" oninput="pfSet('blur',+this.value,1);this.nextElementSibling.textContent=this.value" onchange="render()"><span style="width:46px;text-align:right;color:var(--tx2)">${pf("blur")}</span>`)}${rowL("下方信息区透明度",`<input type="range" min="0" max="100" value="${pf("alpha")}" style="width:46%" oninput="pfSet('alpha',+this.value,1);this.nextElementSibling.textContent=this.value+'%'" onchange="render()"><span style="width:46px;text-align:right;color:var(--tx2)">${pf("alpha")}%</span>`)}</div><div class="gf">颜色调浅或透明度调低时，文字会自动切换为深色。</div>`;
- return nav(I.back+" 小组件","资料卡小组件","","go('lkwid')")+`<div class="body set"><div class="widget w-profile" style="width:75%;max-width:360px;aspect-ratio:3/4;height:auto;margin:12px auto;position:relative;border-radius:26px">${pfCard()}</div><div style="display:flex;gap:8px;padding:6px 16px 4px;overflow-x:auto">${[["text","文字"],["img","图片"],["color","颜色"]].map(x=>ltChip(x[1],sub===x[0],`V.pfsub='${x[0]}';render()`)).join("")}</div>${body}<div class="grp" style="margin-top:14px"><div class="row danger" onclick="askOk('恢复资料卡的全部默认设置？',()=>{S.pf={};save();render()})">恢复默认</div></div><div class="gf">在桌面长按进入编辑模式，点「＋」添加「资料卡」小组件。</div><input id="pff" type="file" accept="image/*" hidden onchange="pfFile(this)"><div style="height:40px"></div></div>`}
+ return nav(I.back+" 小组件","资料卡小组件","","go('lkwid')")+`<div class="body set"><div class="widget w-profile" style="width:75%;max-width:360px;aspect-ratio:4/3;height:auto;margin:12px auto;position:relative;border-radius:26px">${pfCard()}</div><div style="display:flex;gap:8px;padding:6px 16px 4px;overflow-x:auto">${[["text","文字"],["img","图片"],["color","颜色"]].map(x=>ltChip(x[1],sub===x[0],`V.pfsub='${x[0]}';render()`)).join("")}</div>${body}<div class="grp" style="margin-top:14px"><div class="row danger" onclick="askOk('恢复资料卡的全部默认设置？',()=>{S.pf={};save();render()})">恢复默认</div></div><div class="gf">在桌面长按进入编辑模式，点「＋」添加「资料卡」小组件。</div><input id="pff" type="file" accept="image/*" hidden onchange="pfFile(this)"><div style="height:40px"></div></div>`}
 function lwChar(){const ids=lineChars(),lw=S.lw||{};return ids.find(x=>x.id===lw.cid)||ids.find(x=>x.id===S.lastChat&&x.msgs.some(m=>!m.sys))||ids.find(x=>x.msgs.some(m=>!m.sys))||ids[0]}
 function widgetInner(type){
  if(type==="profile")return pfCard();
@@ -1301,6 +1302,7 @@ setInterval(tick,20000);tick();
 function nav(l,title,r,lf,rf,cls){return `<div class="nav${cls?" "+cls:""}"><button onclick="${lf}">${l}</button><h1>${title}</h1><button onclick="${rf||""}">${r||""}</button></div>`}
 /* ==================== 视图渲染 ==================== */
 // 纯展示页面：只需要渲染对应视图
+/* route fallback */
 const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
 const CHATVIEWS=["list","chat","gchat","cset","lset","lbeau","lapi","lineme","gnew","gset","favs","call","feed"];
 function render(){
@@ -4217,7 +4219,7 @@ function sanitizeLayout(){
  for(let i=L.length-1;i>=0;i--){
   const o=L[i];
   if(o.k==="widget"&&!WT[o.type]){L.splice(i,1);continue}
-  if(o.type==="profile"){o.w=3;o.h=4;o.x=Math.min(o.x||0,GRID_COLS-3);o.y=Math.min(o.y||0,GRID_ROWS-4)}
+  if(o.type==="profile"){o.w=4;o.h=3;o.x=0;o.y=Math.min(o.y||0,GRID_ROWS-3)}
  }
 }
 function ensureCast(){
