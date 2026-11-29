@@ -1297,3 +1297,10 @@ body.kb-open #phone::after{content:"";position:fixed;left:0;right:0;bottom:0;hei
 
 /* profile 4x3: 占 4 列、3 行，视觉宽度最多 75% */
 .w-profile{max-width:75%;margin-left:auto;margin-right:auto}
+
+/* 编辑态顶栏：不与图标/组件重叠，也不进灵动岛区域 */
+.editbar{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;align-items:center;gap:10px;z-index:80;pointer-events:none}
+.editbar>*{pointer-events:auto}
+.editbar .icon-add,.editbar .icon-done{position:static;flex:none;top:auto;left:auto;right:auto}
+.editbar .edit-hint{position:static;flex:1 1 auto;min-width:0;max-width:none;transform:none;top:auto;left:auto;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home.icon-edit{padding-top:calc(env(safe-area-inset-top,0px) + 104px)!important}
