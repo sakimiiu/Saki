@@ -1304,3 +1304,6 @@ body.kb-open #phone::after{content:"";position:fixed;left:0;right:0;bottom:0;hei
 .editbar .icon-add,.editbar .icon-done{position:static;flex:none;top:auto;left:auto;right:auto}
 .editbar .edit-hint{position:static;flex:1 1 auto;min-width:0;max-width:none;transform:none;top:auto;left:auto;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home.icon-edit{padding-top:calc(env(safe-area-inset-top,0px) + 104px)!important}
+
+/* glass repaint: 让 backdrop-filter 在页面切换后自动重算 */
+.pfbody,.w-profile,.w-clock,.w-weather,.w-photos,.w-calendar{-webkit-transform:translateZ(0);transform:translateZ(0)}

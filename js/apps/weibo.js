@@ -16,7 +16,7 @@ function followGen(){
 function wbComment(pid){
  const d=wbData(),p=d.posts.find(x=>x.id===pid);if(!p)return;
  askText("评论","说点什么…",v=>{const tx=String(v||"").trim();if(!tx)return;
-  p.comments=p.comments||[];p.comments.push({who:"user",text:tx,ts:Date.now()});p.cmts=(p.cmts||0)+1;save();render();
+  p.comments=p.comments||[];p.comments.push({who:"user",text:tx,ts:Date.now()});p.cmts=(p.cmts||0)+1;wbLog(p.who,"comment","用户评论了这条微博："+tx);save();render();
   wbReplyMaybe(p)})
 }
 function wbReplyMaybe(p){
@@ -28,19 +28,35 @@ function wbReplyMaybe(p){
  person.replies=(person.replies||0)+1;
  const pool=REPLY_POOL[lv>=2?2:1];
  const txt=pool[Math.floor(Math.random()*pool.length)];
- setTimeout(()=>{p.comments.push({who:p.who,text:txt,ts:Date.now()});save();if(V.n==="wb")render();
+ setTimeout(()=>{p.comments.push({who:p.who,text:txt,ts:Date.now()});wbLog(p.who,"reply","TA 回复了评论："+txt);save();if(V.n==="wb")render();
   const need=lv>=2?10:3;
   if(person.replies>=need&&person.relStage<2)person.relStage=2;
   if(person.replies>=10&&person.relStage<3){person.relStage=3;setTimeout(()=>toast("他记住你了，可以去圈子加好友"),600)}
   save()},1800+Math.random()*2500)
 }
+/* 微博事件写入角色卡记忆 */
+function wbCharOf(who){const cd=(typeof wbCardOf==="function")?wbCardOf(who):null;if(!cd)return null;return (S.chars||[]).find(ch=>ch.cardId===cd.id)||null}
+function wbLog(who,kind,text){try{const ch=wbCharOf(who);if(ch&&typeof logEv==="function")logEv("wb",kind,text,[ch.id])}catch(e){}}
 /* ===== 微博 ===== */
 let WBB=false,XHSB=false;
 function wbData(){S.wb=S.wb||{};S.wb.posts=S.wb.posts||[];return S.wb}
 function xhsData(){S.xhs=S.xhs||{};S.xhs.notes=S.xhs.notes||[];return S.xhs}
 function socialChars(){const seen={},out=[];(S.chars||[]).forEach(c=>{if(c.line===false)return;const k=memOf(c);if(seen[k])return;seen[k]=1;out.push(c)});return out}
-function wbName(p){if(p.who==="user")return S.user.name||"我";if(String(p.who).indexOf("p:")===0){const _pid=String(p.who).slice(2);const _card=(S.chars||[]).find(c=>c.wbId===_pid);if(_card)return _card.name;const q=personOf(_pid);return q?q.stage:"?"}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return c?c.name:"?"}
-function wbAv(p){if(p.who==="user")return av(S.user,40);if(String(p.who).indexOf("p:")===0){const _pid=String(p.who).slice(2);const _card=(S.chars||[]).find(c=>c.wbId===_pid);if(_card)return av(_card,40);const q=personOf(_pid);return av({name:q?q.stage:"?",emoji:"🎮"},40)}const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return av(c||{name:"?",emoji:"👤"},40)}
+function wbName(p){
+ if(p.who==="user")return S.user.name||"我";
+ const cd=(typeof wbCardOf==="function")?wbCardOf(p.who):null;
+ if(cd)return cd.pubName||cd.name||"?";
+ if(String(p.who).indexOf("p:")===0){const q=personOf(String(p.who).slice(2));return q?q.stage:"?"}
+ const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);return c?c.name:"?";
+}
+function wbAv(p){
+ if(p.who==="user")return av(S.user,40);
+ const cd=(typeof wbCardOf==="function")?wbCardOf(p.who):null;
+ if(cd)return av({name:(cd.pubName||cd.name||"?"),emoji:"",img:cd.avatar||""},40);
+ if(String(p.who).indexOf("p:")===0){const q=personOf(String(p.who).slice(2));return av({name:q?q.stage:"?",emoji:"🎮"},40)}
+ const c=(S.chars||[]).find(x=>"c:"+x.id===p.who||x.id===p.who);
+ return av(c||{name:"?",emoji:"👤"},40);
+}
 async function wbGen(force){
  if(WBB)return;if(!textReady()){if(force)toast("请先配置文本 API");return}
  WBB=true;if(force)toast("正在生成微博…");

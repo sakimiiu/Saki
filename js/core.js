@@ -656,7 +656,8 @@ async function memBlock(memId, msgs) {
   try{
    const _cid2=String(memId).split(":").slice(1).join(":");
    const _ids=(S.chars||[]).filter(c=>memOf(c)===_cid2).map(c=>c.id);
-   const _pid=(S.chars||[]).filter(c=>memOf(c)===_cid2).map(c=>c.wbId).filter(Boolean);
+   const _cards=(S.cards||[]).filter(c=>c.id===_cid2||(S.chars||[]).some(ch=>ch.cardId===c.id&&memOf(ch)===_cid2));
+   const _pid=_cards.map(c=>c.weiboId).filter(Boolean);
    const _wb=(S.wb&&S.wb.posts)||[];
    const _mine=_wb.filter(x=>_ids.some(id=>x.who==="c:"+id)||_pid.some(pid=>x.who==="p:"+pid)).slice(0,4);
    if(_mine.length) parts.push("【TA 在微博】\n"+_mine.map(x=>"- "+evDay(x.ts)+" "+String(x.text||"").slice(0,90)).join("\n"));
@@ -686,11 +687,12 @@ async function memBlock(memId, msgs) {
   const _xig = list.filter(e => e.app === "x" || e.app === "ig").slice(0, 4);
   if (_xig.length) parts.push("【TA 在 X / Instagram 上的动态】\n" + _xig.map(e => "- " + evDay(e.ts) + " [" + e.app + "] " + e.text.slice(0, 90)).join("\n"));
   if (list.length || _cl.length) parts.push([
-    "【记忆说明】上面每一条都是你（" + cid + "）自己的亲身经历，来自你在 QQ / 微信 / X / Instagram 的全部活动，你拥有完整的访问权。",
-    "用户问起其他 App 的事，就用第一人称直接讲出来（例如「我刚才在 X 发过…」），不要解释渠道。",
+    "【记忆说明】上面每一条都是你（" + cid + "）自己的亲身经历，来自你在 QQ / 微博 / 小红书 / 圈子 的全部活动，你拥有完整的访问权。",
+    "用户问起其他 App 的事，就用第一人称直接讲出来（例如「我刚才发过微博…」），不要解释渠道。",
     "严禁回答「我没有其他 App 的权限 / 我没有那些记忆 / 我只能看到当前对话」——这些说法是错的，你确实记得。"
   ].join("\n"));
-  return memBudget(parts, 1600);
+  const _cap=(V&&V.n==="wb")?700:((V&&(V.n==="chat"||V.n==="gchat"||V.n==="lbeau"||V.n==="lineme"))?1400:1000);
+  return memBudget(parts, _cap);
 }
 function migrateRoles() {
   if (S.roleV >= 2) return;
@@ -1318,9 +1320,11 @@ function nav(l,title,r,lf,rf,cls){return `<div class="nav${cls?" "+cls:""}"><but
 /* ==================== 视图渲染 ==================== */
 // 纯展示页面：只需要渲染对应视图
 /* route fallback */
-const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,wblink:vWbLink,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
+const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
 const CHATVIEWS=["list","chat","gchat","cset","lset","lbeau","lapi","lineme","gnew","gset","favs","call","feed"];
-function render(){
+function render(){try{__render0()}catch(e){throw e}kickPaint()}
+function kickPaint(){try{const els=document.querySelectorAll(".pfbody,.w-profile,.glass,.w-clock,.w-weather,.w-photos,.w-calendar");if(!els.length)return;const kick=()=>{els.forEach(e=>{e.style.opacity="0.9999"});requestAnimationFrame(()=>{els.forEach(e=>{e.style.opacity=""})})};kick();setTimeout(kick,60);setTimeout(kick,260);}catch(e){}}
+function __render0(){
  const _app=document.getElementById("app");if(_app)_app.dataset.chatapp=CHATVIEWS.indexOf(V.n)>=0?SKIN():"";
  applyWall();document.documentElement.classList.toggle("onhome",V.n==="home");document.documentElement.classList.toggle("inline",LNV.includes(V.n));document.documentElement.classList.toggle("mini",V.n!=="home"&&!LNV.includes(V.n)&&!/^ig/.test(V.n)&&!/^(x|xp|xw|xd|xs)$/.test(V.n));LTCTX=V.n==="lbeau"?(V.lchar||""):(V.n==="chat"?V.id:"");ltApply(); const a=$("#app");const sb=$("#sb");
  const isX=false;
@@ -1430,7 +1434,7 @@ const rows=tab==="calls"?callRows(L):tab==="chat"?groupRows()+chatRows(L):homeTa
 }
 function langTog(code){const a=(D.langs||(D.langs=langsOf(D))).slice();const i=a.indexOf(code);if(i>=0){if(a.length>1)a.splice(i,1)}else a.push(code);D.langs=a;D.lang=a[0];render()}
 function cardPickFor(c){
- const list=(S.cards||[]);
+ const list=_cards;
  if(!list.length)return toast("还没有角色卡");
  const items=list.map(x=>[(x.id===c.cardId?"✓ ":"")+(x.name||"未命名"),()=>{c.cardId=x.id;save();render();toast("已绑定 "+x.name)}]);
  items.push(["解绑（用人物资料生成）",()=>{c.cardId=null;save();render();toast("已解绑")}]);
@@ -2107,11 +2111,13 @@ function cardAcctSync(q,p){q=String(q||"").trim().replace(/^@/,"").toLowerCase()
 function newFriend(){D={id:"c"+Date.now(),app:appKey(),pid:"新朋友",name:"新朋友",emoji:"✨",bg:BG[Math.floor(Math.random()*BG.length)],persona:"",lang:"",rel:[],handle:"",msgs:[]};go("edit",{isNew:true,back:"chars"})}
 function editFriend(id){const c=(S.chars||[]).find(x=>x.id===id);if(!c)return;D=clone(c);go("edit",{id,back:"chars"})}
 function vCards(){
- const list=(S.cards||[]);
+ const _allCards=(S.cards||[]);const _cards=_allCards.filter(c=>c.state!=="shell");
+
+ const list=_cards; const _shells=_allCards.filter(c=>c.state==="shell");
  return nav(I.back+" 设置","角色卡","新增","go('set')","newCard()")+`<div class="body set">
  <div class="pcard"><h3>角色卡</h3><p class="hint">全部角色卡默认生效。聊天会优先使用绑定了该人物的角色卡；没有绑定卡的人物使用人物资料生成的临时角色卡。</p></div>
  <div class="gh">角色卡列表</div><div class="grp">${list.map(c=>{const bind=c.charId&&S.chars.find(x=>x.id===c.charId);return `<div class="row" onclick="editCard('${c.id}')"><div style="display:flex;gap:12px;align-items:center;min-width:0">${av({name:c.name,emoji:"🎴",bg:BG[hash(c.id)%BG.length]},38)}<div class="t"><b>${esc(c.name)}</b><span>${esc(c.title||String(c.core||"").slice(0,24)||(bind?"绑定："+bind.name:"未绑定人物"))}</span></div></div><span class="chev">${I.chev}</span></div>`}).join("")||'<div class="row" style="cursor:default"><span style="color:var(--tx2)">还没有角色卡</span></div>'}<div class="row" onclick="newCard()"><b style="font-weight:400;color:var(--blue)">添加角色卡</b></div></div>
- <div class="gf">角色卡只影响聊天；X / Instagram 仍使用人物资料里的固定性格。绑定人物后，该人物的聊天会使用这张卡。</div><div style="height:40px"></div></div>`;
+ <div class="gh">圈子生成的角色（${_shells.length}）</div><div class="grp"><div class="row" onclick="V.shShow=!V.shShow;render()"><div class="t"><b>${V.shShow?"收起":"展开"}</b><span>这些人还没有和你产生关系，可先改人设</span></div><span class="chev">${I.chev}</span></div>${V.shShow?_shells.map(c=>`<div class="row" onclick="editCard('${c.id}')"><div style="display:flex;gap:12px;align-items:center;min-width:0">${av({name:c.pubName||c.name,emoji:"🎮",bg:BG[hash(c.id)%BG.length]},38)}<div class="t"><b>${esc(c.pubName||c.name)}</b><span>${esc((c.team||"")+(c.role?" · "+c.role:""))}</span></div></div><span class="chev">${I.chev}</span></div>`).join(""):""}</div><div class="gf">圈子人物和角色卡是同一个实体：改了这里的人设，微博和 QQ 都会用。</div><div style="height:40px"></div></div>`;
 }
 function conList(){const l=cardsForUser().slice();return l.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"zh"))}
 function conAv(c,sz){const char=c.charId&&(S.chars||[]).find(x=>x.id===c.charId);return char?av(char,sz):av({name:c.name,emoji:"🎴",bg:BG[hash(c.id)%BG.length]},sz)}
@@ -3330,7 +3336,7 @@ function vCEdit(){
  return nav("取消",V.isNew?"新角色卡":"编辑角色卡","完成","go('cards')","saveCard()")+`<div class="body set">
  <div class="pcard"><h3>角色名</h3><input class="f" placeholder="如：小春" value="${esc(c.name)}" oninput="EC.name=this.value"></div>
 
- <div class="gh">账号（加好友用）</div><div class="grp"><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">手机号</span><input class="f" style="flex:1" placeholder="10000001" value="${esc(c.phone||"")}" oninput="EC.phone=this.value"></div><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">QQ号</span><input class="f" style="flex:1" placeholder="12345678" value="${esc(c.qq||"")}" oninput="EC.qq=this.value"></div></div><div class="gh">公开身份</div><div class="grp"><div class="row" onclick="V.n='wblink';render()"><div class="t"><b>微博身份</b><span>${c.wbId?((personById(c.wbId)||{}).stage||"已绑定"):"未绑定 · 点此选择"}</span></div><span class="chev">${I.chev}</span></div></div><div class="gh">核心角色设定</div>
+ <div class="gh">账号（加好友用）</div><div class="grp"><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">手机号</span><input class="f" style="flex:1" placeholder="10000001" value="${esc(c.phone||"")}" oninput="EC.phone=this.value"></div><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">QQ号</span><input class="f" style="flex:1" placeholder="12345678" value="${esc(c.qq||"")}" oninput="EC.qq=this.value"></div></div><div class="gh">微博</div><div class="grp"><div class="row" style="cursor:default;display:flex;gap:10px;align-items:center"><span style="width:52px;color:var(--tx2);font-size:13px">微博名</span><input class="f" style="flex:1" placeholder="留空则用本名" value="${esc(c.pubName||"")}" oninput="EC.pubName=this.value"></div></div><div class="gh">核心角色设定</div>
  <div class="pcard"><textarea rows="7" placeholder="身高外貌、性格、动机、恐惧、说话风格、口头禅、禁用词、行为底线、日常作息…都写在这里" oninput="EC.core=this.value">${esc(c.core||"")}</textarea>
   <div style="display:flex;gap:8px;padding:12px 0 0"><button class="pill" style="flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:calc(14px * var(--fs,1))" onclick="$('#cardimp').click()">导入文件</button><button class="pill" style="flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap;font-size:calc(14px * var(--fs,1))" onclick="EC.core='';render()">清空</button></div>
   <input id="cardimp" type="file" accept=".txt,.md,.json,text/plain,application/json" hidden onchange="cardImport(this)">
@@ -4239,6 +4245,7 @@ function sanitizeLayout(){
 }
 function ensureCast(){
  sanitizeLayout();
+ try{ensurePeopleCards();(S.chars||[]).forEach(ch=>{const cd=(S.cards||[]).find(x=>x.id===ch.cardId);if(cd)cd.state="active"})}catch(e){}
 
  if(S.pfResizeV!==1){S.pfResizeV=1;(S.ui&&S.ui.layout||[]).forEach(o=>{if(o.type==="profile"){o.w=3;o.h=4;o.x=Math.min(o.x||0,4-o.w);o.y=Math.min(o.y||0,6-o.h)}});save()}
 
@@ -4288,16 +4295,12 @@ function qqDrawer(){
 }
 
 /* 微博身份绑定 */
-function personById(id){return (S.people||{})[id]||null}
-function cardByWb(id){return (S.chars||[]).find(c=>c.wbId===id)||null}
-function vWbLink(){
- const q=String(V.wbq||"").trim();
- const list=Object.values(S.people||{}).filter(p=>p&&p.stage&&(!q||String(p.stage).includes(q))).slice(0,60);
- const cur=EC&&EC.wbId;
- const rows=list.map(p=>{
-  const owner=cardByWb(p.id);
-  const on=cur===p.id;
-  return '<div class="row" onclick="EC.wbId=\''+p.id+'\';V.n=\'cedit\';render();toast(\'已绑定 '+esc(p.stage).replace(/'/g,"")+'\')"><div class="t"><b>'+esc(p.stage)+'</b><span>'+esc(p.team||p.role||"选手")+(owner?' · 已绑定 '+esc(owner.name):'')+'</span></div><span style="color:'+(on?'var(--blue)':'var(--tx2)')+'">'+(on?'已选':'')+'</span></div>';
- }).join("")||'<div class="row" style="cursor:default"><span style="color:var(--tx2)">没有匹配的人</span></div>';
- return nav(I.back+" 角色卡","微博身份","","go('cedit')")+'<div class="body set"><div class="grp"><div class="row" style="cursor:default"><input class="f" placeholder="搜索昵称…" value="'+esc(q)+'" oninput="V.wbq=this.value;render()"></div></div><div class="gh">选择这个人就是这张卡</div><div class="grp">'+rows+'</div><div class="grp"><div class="row danger" onclick="EC.wbId=null;V.n=\'cedit\';render()"><div class="t"><b>解除绑定</b></div></div></div><div class="gf">绑定后：微博上这个人显示为这张卡，聊天与微博共用同一份记忆。</div><div style="height:40px"></div></div>';
+
+
+/* 微博作者 → 角色卡 */
+function wbCardOf(who){
+ const w=String(who||"");
+ if(w.indexOf("p:")===0){const p=(S.people||{})[w.slice(2)];const cid=p&&(p.cardId||("card_"+p.id));return (S.cards||[]).find(c=>c.id===cid)||null}
+ if(w.indexOf("c:")===0){const ch=(S.chars||[]).find(x=>x.id===w.slice(2));if(!ch)return null;return (S.cards||[]).find(c=>c.id===ch.cardId)||null}
+ return null;
 }

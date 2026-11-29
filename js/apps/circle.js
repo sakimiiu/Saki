@@ -14,7 +14,8 @@ function castGenLocal(){
   ROLE_POOL.forEach((role,ri)=>{
    const id=ID_POOL[(ip++)%ID_POOL.length],nm=CN_POOL[(cp++)%CN_POOL.length];
    const pid="p_"+T[0].toLowerCase()+"_"+ri;
-   S.people[pid]={id:pid,level:0,kind:"player",unitId:team.id,name:nm,stage:id,role:role,starter:role!=="SUB",oneLiner:ONE_POOL[(ti+ri)%ONE_POOL.length],relStage:0,persona:""};
+   S.people[pid]={id:pid,level:0,kind:"player",unitId:team.id,name:nm,stage:id,role:role,starter:role!=="SUB",oneLiner:ONE_POOL[(ti+ri)%ONE_POOL.length],relStage:0,persona:nm+"，"+team.name+" 的 "+role+"。"+ONE_POOL[(ti+ri)%ONE_POOL.length],cardId:"card_"+pid};
+   {const cid="card_"+pid;if(!(S.cards||[]).some(x=>x.id===cid)){(S.cards=S.cards||[]).push({id:cid,name:nm,pubName:id,tag:id,weiboId:pid,state:"shell",team:team.name,role:role,avatar:"",core:nm+"，"+team.name+" 的 "+role+"。"+ONE_POOL[(ti+ri)%ONE_POOL.length],persona:""})}}
    team.members.push(pid)
   });
   d.teams.push(team)
@@ -50,4 +51,23 @@ function promotePerson(pid){
  S.chars.push(ch);p.charId=ch.id;p.relStage=Math.max(3,p.relStage||0);
  save();toast("已加为好友");go("chat",{id:ch.id})
 }
-function personFollow(pid){const p=personOf(pid);if(!p)return;p.relStage=(p.relStage||0)>0?0:1;save();render();toast(p.relStage?"已关注 "+p.stage:"已取消关注")}
+function personFollow(pid){const p=personOf(pid);if(!p)return;p.relStage=(p.relStage||0)>0?0:1;
+ const cid=p.cardId||("card_"+pid);const cd=(S.cards||[]).find(x=>x.id===cid);
+ if(cd&&p.relStage>0){cd.state="active";if(!String(cd.core||"").trim())cd.core=(p.name||p.stage||"")+"，"+(p.teamName||"")+" 的 "+(p.role||"选手")+"。"+(p.oneLiner||"")}
+ if(cd&&!p.relStage&&cd.state==="active"&&!(S.chars||[]).some(ch=>ch.cardId===cid))cd.state="shell";
+ save();render();toast(p.relStage?"已关注 "+p.stage:"已取消关注")}
+
+/* 旧数据：为已有 people 补壳卡 */
+function ensurePeopleCards(){
+ let n=0;
+ Object.values(S.people||{}).forEach(p=>{
+  if(!p||!p.id)return;
+  const cid=p.cardId||("card_"+p.id);
+  if(!(S.cards||[]).some(x=>x.id===cid)){
+   (S.cards=S.cards||[]).push({id:cid,name:p.name||p.stage||"?",pubName:p.stage||p.name||"?",tag:p.stage||"",weiboId:p.id,state:"shell",team:"",role:p.role||"",avatar:"",core:"",persona:""});
+   n++;
+  }
+  p.cardId=cid;
+ });
+ return n;
+}
