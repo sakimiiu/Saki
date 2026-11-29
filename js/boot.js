@@ -6,9 +6,9 @@ try{
  gwNorm();applyUI();normalizeApps();tidyHome();ensureAppIcons();render();
  initKeyboard();
  setInterval(()=>{const el=document.getElementById("gclock");if(el)el.textContent=gTxt();},1000);
- setInterval(tickProact,6e4);
- setInterval(tickX,6e4);setTimeout(tickX,4e3);
- setInterval(igTick,6e4);
+ if(typeof tickProact==="function")setInterval(tickProact,6e4);
+
+
  setTimeout(()=>{try{const r=document.getElementById("phone");if(r&&typeof I18MO!=="undefined"){I18MO.observe(r,{childList:true,subtree:true,characterData:true})}}catch(e){}},1200);
  try{gwHydrate().then(()=>{if(V.n==="home")render()})}catch(e){}
  try{let _rsc=0,_rkey="";const _nk=()=>String(V.n)+"|"+String(V.id||"")+"|"+String(V.k||"")+"|"+String(V.tab||"");

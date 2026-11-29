@@ -244,7 +244,7 @@ function applyWall(){const w=document.getElementById("wall");if(!w)return;w.styl
  root.style.backgroundPosition=mob?"center":"";
  root.style.backgroundRepeat=mob?"no-repeat":"";
  if(bd){bd.style.background=mob?base:"#111";bd.style.backgroundColor=mob?base:"#111"}}
-function initKeyboard(){const vv=window.visualViewport;if(!vv)return;let raf=0;const update=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const H=Math.max(window.innerHeight,fullH());const kb=Math.max(0,Math.min(H*.55,H-vv.height-vv.offsetTop));document.documentElement.style.setProperty("--kb",Math.round(kb)+"px");document.body.classList.toggle("kb-open",kb>60);if(kb>60){const m=document.getElementById("msgs");if(m)setTimeout(()=>{m.scrollTop=m.scrollHeight},80)}})};vv.addEventListener("resize",update);vv.addEventListener("scroll",update);window.addEventListener("orientationchange",update);document.addEventListener("focusin",e=>{if(e.target.matches("input,textarea"))setTimeout(update,250)});update()}
+function initKeyboard(){const vv=window.visualViewport;if(!vv)return;let raf=0;const update=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const H=Math.max(window.innerHeight,fullH());const kb=Math.max(0,Math.min(H*.55,H-vv.height-vv.offsetTop));const _ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);const _extra=(_ios&&kb>60)?44:0;document.documentElement.style.setProperty("--kb",Math.round(Math.min(H*0.72,kb+_extra))+"px");document.body.classList.toggle("kb-open",kb>60);if(kb>60){const m=document.getElementById("msgs");if(m)setTimeout(()=>{m.scrollTop=m.scrollHeight},80)}})};vv.addEventListener("resize",update);vv.addEventListener("scroll",update);window.addEventListener("orientationchange",update);document.addEventListener("focusin",e=>{if(e.target.matches("input,textarea"))setTimeout(update,250)});update()}
 /* ==================== 通用工具 ==================== */
 function toast(t){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";$("#phone").appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2400)}
 const hm=()=>{const d=new Date();return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -272,7 +272,7 @@ const WIDGETS={
  calendar:{label:"日历",w:2,h:2},
 
  linechat:{label:"聊天",w:2,h:2},
- profile:{label:"资料卡",w:4,h:4}
+ profile:{label:"资料卡",w:3,h:4}
 };
 function defaultWidgets(){return []}
 function clampInt(v,a,b){v=Math.round(+v||0);return Math.max(a,Math.min(b,v))}
@@ -397,24 +397,24 @@ function gridItemHTML(it){
  return `<div class="gitem gwidget ${ICON_EDIT?"jiggle":""}" style="${st}" data-kind="widget" data-id="${it.id}" data-type="${it.type}" data-zone="home" data-x="${it.x}" data-y="${it.y}" data-w="${it.w}" data-h="${it.h}" onpointerdown="iconDown(event)" onclick="widgetTap('${it.type}')"><div class="widget w-${it.type}" style="${(S.widgetBg&&S.widgetBg[it.type])?`background:${S.widgetBg[it.type]};`:""}${it.type==="weather"&&S.weather.bg?`background:${S.weather.bg};`:""}">${del}${widgetInner(it.type)}</div></div>`;
 }
 /* ===== 资料卡小组件 ===== */
-const PF_DEF={banner:"https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80",avatar:"https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=300&q=80",sparkle:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.9 8.4L24 12l-9.1 3.6L12 24l-2.9-8.4L0 12l9.1-3.6z' fill='%23ffe89e'/%3E%3C/svg%3E",bunny:"",ring:"#ffb7d5",color:"#242327",alpha:85,name:"测试",bio:"୨୧ Little x treasure is the most CUTE のDoll. 🎀\n﹏୨୧·₊°🤍.₊°୨୧﹏\n† DON'T LEAVE †\n✦ · ------------ ୨୧ ------------ · ✦"};
+const PF_DEF={banner:"https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80",avatar:"https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=300&q=80",sparkle:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.9 8.4L24 12l-9.1 3.6L12 24l-2.9-8.4L0 12l9.1-3.6z' fill='%23ffe89e'/%3E%3C/svg%3E",bunny:"",ring:"#ffb7d5",color:"#242327",alpha:85,blur:18,sparkleHide:0,bunnyHide:0,name:"测试",bio:"୨୧ Little x treasure is the most CUTE のDoll. 🎀\n﹏୨୧·₊°🤍.₊°୨୧﹏\n† DON'T LEAVE †\n✦ · ------------ ୨୧ ------------ · ✦"};
 const pf=k=>{const v=(S.pf||{})[k];return v===undefined?PF_DEF[k]:v};
 const hexRgb=h=>{h=String(h||"#000000").replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");return {r:parseInt(h.slice(0,2),16)||0,g:parseInt(h.slice(2,4),16)||0,b:parseInt(h.slice(4,6),16)||0}};
 const PF_BUN='<svg viewBox="0 0 64 52" fill="none"><path d="M22 26C19 14 20 4 24 4C28 4 29 15 28 25" fill="#FFF7FA" stroke="#7A5C68" stroke-width="2.2" stroke-linecap="round"/><path d="M23.5 22C22 14 22.5 8 24.2 8C25.8 8 26.2 14 25.5 22" fill="#FFC4D6"/><path d="M36 25C35 15 36 4 40 4C44 4 45 14 42 26" fill="#FFF7FA" stroke="#7A5C68" stroke-width="2.2" stroke-linecap="round"/><path d="M38.5 22C37.8 14 38.2 8 39.8 8C41.5 8 42 14 40.5 22" fill="#FFC4D6"/><ellipse cx="32" cy="35" rx="15" ry="12" fill="#FFF7FA" stroke="#7A5C68" stroke-width="2.2"/><circle cx="26.5" cy="34" r="1.8" fill="#5A3E4B"/><circle cx="37.5" cy="34" r="1.8" fill="#5A3E4B"/><ellipse cx="23.5" cy="37" rx="2.5" ry="1.4" fill="#FFB3C6" opacity=".75"/><ellipse cx="40.5" cy="37" rx="2.5" ry="1.4" fill="#FFB3C6" opacity=".75"/><path d="M30.5 37.5Q32 39 33.5 37.5" stroke="#7A5C68" stroke-width="1.8" stroke-linecap="round"/></svg>';
-function pfCard(){const rg=hexRgb(pf("ring")),bd=hexRgb(pf("color")),a=pf("alpha")/100,mx=[bd.r,bd.g,bd.b].map(v=>v*a+255*(1-a)),lum=(.299*mx[0]+.587*mx[1]+.114*mx[2])/255,dk=lum>.62,sp=pf("sparkle"),bn=pf("bunny");
- const st=`--ring-dark:rgb(${Math.round(rg.r*.18)},${Math.round(rg.g*.18)},${Math.round(rg.b*.18)});--ring-light:rgb(${rg.r},${rg.g},${rg.b});--ring-glow:rgba(${rg.r},${rg.g},${rg.b},.45);--body-rgb:${bd.r},${bd.g},${bd.b};--body-alpha:${a};--fg:${dk?"#221E28":"#FFFFFF"}`;
+function pfCard(){const rg=hexRgb(pf("ring")),bd=hexRgb(pf("color")),blur=Math.max(0,Math.min(40,+pf("blur")||0)),a=(blur<=0?0:pf("alpha")/100),mx=[bd.r,bd.g,bd.b].map(v=>v*a+255*(1-a)),lum=(.299*mx[0]+.587*mx[1]+.114*mx[2])/255,dk=lum>.62,sp=(pf("sparkleHide")?0:pf("sparkle")),bn=(pf("bunnyHide")?0:(pf("bunny")||PF_BUN));
+ const st=`--ring-dark:rgb(${Math.round(rg.r*.18)},${Math.round(rg.g*.18)},${Math.round(rg.b*.18)});--ring-light:rgb(${rg.r},${rg.g},${rg.b});--ring-glow:rgba(${rg.r},${rg.g},${rg.b},.45);--body-rgb:${bd.r},${bd.g},${bd.b};--body-alpha:${a};--body-blur:${blur}px;--fg:${dk?"#221E28":"#FFFFFF"}`;
  const sk=sp?[["top:calc(2*var(--u));left:calc(-11*var(--u));width:calc(15*var(--u));height:calc(15*var(--u))"],["bottom:calc(10*var(--u));left:calc(-9*var(--u));width:calc(11*var(--u));height:calc(11*var(--u))"],["bottom:calc(4*var(--u));right:calc(-12*var(--u));width:calc(14*var(--u));height:calc(14*var(--u))"]].map(x=>`<img class="pfsk" style="${x[0]}" src="${esc(sp)}">`).join(""):"";
- return `<div class="pfw" style="${st}"><div class="pfbg"><img src="${esc(pf("banner"))}" alt=""></div><div class="pfsp"></div><div class="pfbody"><div class="pfav"><div class="pfbun">${bn?`<img src="${esc(bn)}" alt="">`:PF_BUN}</div>${sk}<div class="pfring"><img src="${esc(pf("avatar"))}" alt=""></div></div><div class="pfname">${esc(pf("name"))}</div><div class="pfbio">${String(pf("bio")).split("\n").map((l,i)=>`<div class="pfl pfl${i}">${esc(l)}</div>`).join("")}</div></div></div>`}
+ return `<div class="pfw" style="${st}"><div class="pfbg"><img src="${esc(pf("banner"))}" alt=""></div><div class="pfsp"></div><div class="pfbody"><div class="pfav"><div class="pfbun">${bn?`<img src="${esc(bn)}" alt="">`:""}</div>${sk}<div class="pfring"><img src="${esc(pf("avatar"))}" alt=""></div></div><div class="pfname">${esc(pf("name"))}</div><div class="pfbio">${String(pf("bio")).split("\n").map((l,i)=>`<div class="pfl pfl${i}">${esc(l)}</div>`).join("")}</div></div></div>`}
 function pfSet(k,v,nr){S.pf=S.pf||{};if(v===undefined)delete S.pf[k];else S.pf[k]=v;save();if(!nr)render()}
 let PFK=null;
 function pfPick(k,max,png){PFK={k,max,png};document.getElementById("pff").click()}
 async function pfFile(inp){const f=inp.files[0];if(!f||!PFK)return;const u=await ltShrink(f,PFK.max,PFK.png);pfSet(PFK.k,u);inp.value=""}
-function pfImgRow(l,k,max,png,hide){const v=pf(k)||"",d=v.startsWith("data:")&&v!==PF_DEF.sparkle;return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="t" style="flex:none;width:100%"><b>${l}</b>${d?`<span>已上传图片</span>`:""}</div><input class="f" style="flex:1;min-width:0" placeholder="粘贴图片链接…" value="${d||v===PF_DEF.sparkle?"":esc(v)}" oninput="pfSet('${k}',this.value.trim(),1)" onchange="render()"><span style="color:var(--blue)" onclick="pfPick('${k}',${max},${png?1:0})">上传</span><span style="color:var(--tx2)" onclick="pfSet('${k}')">默认</span>${hide?`<span style="color:#f33" onclick="pfSet('${k}','')">隐藏</span>`:""}</div>`}
+function pfImgRow(l,k,max,png,hide){const v=pf(k)||"",d=v.startsWith("data:")&&v!==PF_DEF.sparkle;return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="t" style="flex:none;width:100%"><b>${l}</b>${d?`<span>已上传图片</span>`:""}</div><input class="f" style="flex:1;min-width:0" placeholder="粘贴图片链接…" value="${d||v===PF_DEF.sparkle?"":esc(v)}" oninput="pfSet('${k}',this.value.trim(),1)" onchange="render()"><span style="color:var(--blue)" onclick="pfPick('${k}',${max},${png?1:0})">上传</span><span style="color:var(--tx2)" onclick="pfSet('${k}')">默认</span>${hide?`<span style="color:${pf(k+'Hide')?'var(--blue)':'#f33'}" onclick="pfSet('${k}Hide',pf('${k}Hide')?0:1,1)">${pf(k+'Hide')?'显示':'隐藏'}</span>`:""}</div>`}
 function vPfSet(){const sub=V.pfsub||"text",cr=(l,k)=>rowL(l,`<input type="color" value="${pf(k)}" oninput="pfSet('${k}',this.value,1)" onchange="render()">`);let body="";
  if(sub==="text")body=`<div class="grp"><input class="f" placeholder="昵称" value="${esc(pf("name"))}" oninput="pfSet('name',this.value,1)" onchange="render()"><textarea class="f" rows="5" placeholder="简介（每行一句）" oninput="pfSet('bio',this.value,1)" onchange="render()">${esc(pf("bio"))}</textarea></div>`;
  else if(sub==="img")body=`<div class="grp">${pfImgRow("顶部背景图","banner",800,0)}${pfImgRow("头像图片","avatar",300,0)}${pfImgRow("头像周围星星","sparkle",120,1,1)}${pfImgRow("小兔子","bunny",200,1)}</div><div class="gf">每一项都可以粘贴图片链接或上传本地图片。</div>`;
- else body=`<div class="grp">${cr("头像边框颜色","ring")}${cr("下方信息区颜色","color")}${rowL("下方信息区透明度",`<input type="range" min="0" max="100" value="${pf("alpha")}" style="width:46%" oninput="pfSet('alpha',+this.value,1);this.nextElementSibling.textContent=this.value+'%'" onchange="render()"><span style="width:46px;text-align:right;color:var(--tx2)">${pf("alpha")}%</span>`)}</div><div class="gf">颜色调浅或透明度调低时，文字会自动切换为深色。</div>`;
- return nav(I.back+" 小组件","资料卡小组件","","go('lkwid')")+`<div class="body set"><div class="widget w-profile" style="width:calc(100% - 32px);max-width:360px;aspect-ratio:1;height:auto;margin:12px auto;position:relative;border-radius:26px">${pfCard()}</div><div style="display:flex;gap:8px;padding:6px 16px 4px;overflow-x:auto">${[["text","文字"],["img","图片"],["color","颜色"]].map(x=>ltChip(x[1],sub===x[0],`V.pfsub='${x[0]}';render()`)).join("")}</div>${body}<div class="grp" style="margin-top:14px"><div class="row danger" onclick="askOk('恢复资料卡的全部默认设置？',()=>{S.pf={};save();render()})">恢复默认</div></div><div class="gf">在桌面长按进入编辑模式，点「＋」添加「资料卡」小组件。</div><input id="pff" type="file" accept="image/*" hidden onchange="pfFile(this)"><div style="height:40px"></div></div>`}
+ else body=`<div class="grp">${cr("头像边框颜色","ring")}${cr("下方信息区颜色","color")}${rowL("下方信息区磨砂度",`<input type="range" min="0" max="40" value="${pf("blur")}" style="width:46%" oninput="pfSet('blur',+this.value,1);this.nextElementSibling.textContent=this.value" onchange="render()"><span style="width:46px;text-align:right;color:var(--tx2)">${pf("blur")}</span>`)}${rowL("下方信息区透明度",`<input type="range" min="0" max="100" value="${pf("alpha")}" style="width:46%" oninput="pfSet('alpha',+this.value,1);this.nextElementSibling.textContent=this.value+'%'" onchange="render()"><span style="width:46px;text-align:right;color:var(--tx2)">${pf("alpha")}%</span>`)}</div><div class="gf">颜色调浅或透明度调低时，文字会自动切换为深色。</div>`;
+ return nav(I.back+" 小组件","资料卡小组件","","go('lkwid')")+`<div class="body set"><div class="widget w-profile" style="width:75%;max-width:360px;aspect-ratio:3/4;height:auto;margin:12px auto;position:relative;border-radius:26px">${pfCard()}</div><div style="display:flex;gap:8px;padding:6px 16px 4px;overflow-x:auto">${[["text","文字"],["img","图片"],["color","颜色"]].map(x=>ltChip(x[1],sub===x[0],`V.pfsub='${x[0]}';render()`)).join("")}</div>${body}<div class="grp" style="margin-top:14px"><div class="row danger" onclick="askOk('恢复资料卡的全部默认设置？',()=>{S.pf={};save();render()})">恢复默认</div></div><div class="gf">在桌面长按进入编辑模式，点「＋」添加「资料卡」小组件。</div><input id="pff" type="file" accept="image/*" hidden onchange="pfFile(this)"><div style="height:40px"></div></div>`}
 function lwChar(){const ids=lineChars(),lw=S.lw||{};return ids.find(x=>x.id===lw.cid)||ids.find(x=>x.id===S.lastChat&&x.msgs.some(m=>!m.sys))||ids.find(x=>x.msgs.some(m=>!m.sys))||ids[0]}
 function widgetInner(type){
  if(type==="profile")return pfCard();
@@ -1036,14 +1036,14 @@ function fitHomeClear(){
  const over=hp.getBoundingClientRect().bottom-(dk.getBoundingClientRect().top-34);
  if(over>0)hp.style.marginBottom=Math.ceil(over)+"px";
 }
-function fitHomeIcons(){fitHomeClear();const g=document.querySelector(".homegrid");if(!g)return;const h=document.querySelector(".home");if(!h)return;const r=g.getBoundingClientRect(),cw=r.width/4,ch=r.height/6,cellH=ch,font=Math.max(9,Math.min(13,ch*.145)),gap=Math.max(1,Math.min(3,ch*.035)),labelH=font*1.15+gap+2,s=Math.max(30,Math.min(112,Math.min(cw-1,cellH-labelH-(parseFloat(getComputedStyle(h).getPropertyValue("--icgap"))||gap)-1))),rad=Math.max(10,Math.min(20,s*.28));h.style.setProperty("--icsize",s+"px");h.style.setProperty("--docksize",s+"px");h.style.setProperty("--icgap",gap+"px");h.style.setProperty("--icfont",font+"px");h.style.setProperty("--icradius",rad+"px");fitHomeClear();positionDots()}
+function fitHomeIcons(){fitHomeClear();const g=document.querySelector(".homegrid");if(!g)return;const h=document.querySelector(".home");if(!h)return;const r=g.getBoundingClientRect(),cw=r.width/4,ch=r.height/6,cellH=ch,font=Math.max(9,Math.min(13,ch*.145)),gap=Math.max(1,Math.min(3,ch*.035)),labelH=font*1.15+gap+2,s=Math.max(28,Math.min(102,Math.min(cw-2,cellH-labelH-(parseFloat(getComputedStyle(h).getPropertyValue("--icgap"))||gap)-2))),rad=Math.max(10,Math.min(20,s*.28));h.style.setProperty("--icsize",s+"px");h.style.setProperty("--docksize",s+"px");h.style.setProperty("--icgap",gap+"px");h.style.setProperty("--icfont",font+"px");h.style.setProperty("--icradius",rad+"px");fitHomeClear();positionDots()}
 function homeDown(e){if(e.button&&e.button!==0)return;const t=e.target&&e.target.closest&&e.target.closest("[data-kind],button,.icon-add,.icon-done,.wdel,.spk,input,textarea,select");if(t)return;clearTimeout(HOMEPRESS&&HOMEPRESS.t);HOMEPRESS={x:e.clientX,y:e.clientY,t:setTimeout(()=>{HOMEPRESS=null;enterIconEdit()},500)}}function homeAppClick(id){if(ICON_EDIT)return;if(id==="list"||id==="qq"){S.ui.skin="qq";save();applyUI();go("list",{tab:"chat"});return}go(id)}
 function enterIconEdit(){
  if(ICON_EDIT)return;
  ICON_EDIT=true;
  const h=document.querySelector(".home");
  if(h){
-  h.classList.add("icon-edit");addEditPage();document.querySelectorAll(".homegrid").forEach(g=>g.classList.add("edit"));
+  h.classList.add("icon-edit");addEditPage();try{fitHomeIcons()}catch(e){}document.querySelectorAll(".homegrid").forEach(g=>g.classList.add("edit"));
   if(!document.getElementById("iconAdd")){const a=document.createElement("div");a.id="iconAdd";a.className="icon-add";a.textContent="＋";a.onclick=showWidgetPicker;h.appendChild(a)}
   if(!document.getElementById("iconDone")){const b=document.createElement("div");b.id="iconDone";b.className="icon-done";b.textContent="完成";b.onclick=endIconEdit;h.appendChild(b)}
   if(!document.getElementById("editHint")){const e=document.createElement("div");e.id="editHint";e.className="edit-hint";e.textContent="按住拖动 · 拖到边缘翻页";h.appendChild(e)}
@@ -1062,7 +1062,7 @@ function endIconEdit(){
  const a=document.getElementById("iconAdd");if(a)a.remove();
  const b=document.getElementById("iconDone");if(b)b.remove();
  const eh=document.getElementById("editHint");if(eh)eh.remove();
- const h=document.querySelector(".home");if(h)h.classList.remove("icon-edit");document.querySelectorAll(".homegrid").forEach(g=>g.classList.remove("edit"));
+ const h=document.querySelector(".home");if(h)h.classList.remove("icon-edit");try{fitHomeIcons()}catch(e){}document.querySelectorAll(".homegrid").forEach(g=>g.classList.remove("edit"));
  document.querySelectorAll(".gitem,.dock .ic").forEach(x=>x.classList.remove("jiggle"));compactPages();
  if(V.n==="home")render();
 }
@@ -1313,7 +1313,7 @@ setInterval(tick,20000);tick();
 function nav(l,title,r,lf,rf,cls){return `<div class="nav${cls?" "+cls:""}"><button onclick="${lf}">${l}</button><h1>${title}</h1><button onclick="${rf||""}">${r||""}</button></div>`}
 /* ==================== 视图渲染 ==================== */
 // 纯展示页面：只需要渲染对应视图
-const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>lkGo("desk"),lkglass:()=>lkGo("feel"),lkwid:()=>lkGo("wid"),lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>lkGo("feel"),lkmode:()=>lkGo("mode"),lkicon:()=>lkGo("desk"),theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
+const VIEWS={xhs:vXHS,xhsd:vXHSD,wb:vWB,wbd:vWBD,event:vEvent,today:vToday,circle:vCircle,team:vTeam,person:vPerson,sched:vSched,tpl:vTpl,store:vStore,look:vLook,lkwall:()=>{V={n:"look",lktab:"desk"};return vLook()},lkglass:()=>{V={n:"look",lktab:"feel"};return vLook()},lkwid:()=>{V={n:"look",lktab:"wid"};return vLook()},lkclock:vLkClock,lkphoto:vLkPhoto,lkfont:()=>{V={n:"look",lktab:"feel"};return vLook()},lkmode:()=>{V={n:"look",lktab:"mode"};return vLook()},lkicon:()=>{V={n:"look",lktab:"desk"};return vLook()},theater:vStory,feed:vFeed,story:vStory,storycover:vStoryCover,storyplay:vStoryPlay,storyedit:vStoryEdit,kook:vKook,langset:vLang,oracle:vOracle,pers:vPers,tarot:vTarot,api:vAPI,ai:vAPI,profile:vProfile,icloud:vICloud,accounts:vAccounts,weatherset:vWeatherSet,suki:vSuki,appset:vAppSet,contactset:vContactSet,memdbg:vMemDbg,mem:vMem,cal:vCal,book:vBooks,bookr:vBookReader,pconsole:vPromptConsole,pset:vPSet,psedit:vPScheme,pedit:vPExtra,chars:vChars,cards:vCards,cedit:vCEdit,users:vUsers,uedit:vUEdit,world:vWorld,params:vParams,cond:vConD,diary:vDiary,diarye:vDiaryE,music:vMusic,map:vMap,pfset:vPfSet,cset:vCSet,lset:vLSet,lbeau:vLBeau,lapi:vLApi,gset:vGSet,favs:vFavs,gnew:vGNew,gchat:vGChat,call:vCall};
 const CHATVIEWS=["list","chat","gchat","cset","lset","lbeau","lapi","lineme","gnew","gset","favs","call","feed"];
 function render(){
  const _app=document.getElementById("app");if(_app)_app.dataset.chatapp=CHATVIEWS.indexOf(V.n)>=0?SKIN():"";
@@ -1644,6 +1644,177 @@ async function igOne(key){
   go("igd",{id:p.id});toast("投稿しました");
  }catch(e){igbusy=false;if(igIsView())render();toast("生成失败："+String(e&&e.message||e).slice(0,46))}
 }
+/* ===== 主动消息调度器 ===== */
+const SCHED_DEF={on:true,every:5,quietS:23,quietE:6,capDay:3,capHour:6,minGap:90,p:0.2};
+function schedCfg(){S.sched=Object.assign({},SCHED_DEF,S.sched||{});return S.sched}
+function schedWinOk(cfg,now){const h=now.getHours();if(cfg.quietS<=cfg.quietE)return !(h>=cfg.quietS&&h<cfg.quietE);return !(h>=cfg.quietS||h<cfg.quietE)}
+function schedSeen(c,sig){c.sc=c.sc||{};const last=c.sc[sig]||0;c.sc[sig]=Date.now();const ks=Object.keys(c.sc);if(ks.length>40)ks.sort((x,y)=>c.sc[x]-c.sc[y]).slice(0,20).forEach(k=>delete c.sc[k]);return last}
+function schedIdleMs(c){const m=(c.msgs||[]).filter(x=>x.t&&!x.sys).slice(-1)[0];return m&&m.ts?Math.max(0,Date.now()-(Date.parse(new Date().toDateString()+" "+m.ts)||Date.now())):86400000}
+function schedPick(c,cfg,now){
+ const due=dueItems(c);if(due.length)return {kind:"due",due:due,w:100};
+ const idle=schedIdleMs(c);
+ if(idle>=cfg.minGap*60000*(proactLevel(c)>=3?0.6:1))return {kind:"idle",w:50+(idle/3600000)};
+ return null
+}
+async function schedTick(force){
+ const cfg=schedCfg();
+ if(!force&&!cfg.on){schedLog("skip","调度已关闭");return}
+ if(window.SCHED_BUSY){schedLog("skip","上一次还在跑");return}
+ if(!textReady()){schedLog("skip","未配置文本 API");return}
+ const now=new Date();
+ if(!force&&!schedWinOk(cfg,now)){schedLog("skip","静默时段 "+cfg.quietS+"-"+cfg.quietE);return}
+ if(!cfg.win||cfg.win.h!==now.getHours())cfg.win={h:now.getHours(),n:0};
+ if(!force&&cfg.win.n>=cfg.capHour){schedLog("skip","已达每小时上限 "+cfg.capHour);return}
+ const cands=[];
+ (S.chars||[]).forEach(c=>{
+  if(c.line===false||c.proact===false)return;
+  if(V.n==="chat"&&V.id===c.id&&busy)return;
+  const pd=proactToday(c);if(pd.n>=cfg.capDay)return;
+  const p=schedPick(c,cfg,now);if(!p)return;
+  const sig=c.id+"|"+p.kind+"|"+now.toDateString()+(p.kind==="due"?"|"+p.due.map(d=>d.text).join(","):"");
+  if(Date.now()-(c.sc&&c.sc[sig]||0)<12*3600000)return;
+  if(!force&&Math.random()>cfg.p)return;
+  cands.push({c:c,p:p,sig:sig})
+ });
+ if(!cands.length){schedLog("skip","没有满足条件的角色");return}
+ cands.sort((x,y)=>y.p.w-x.p.w);
+ const job=cands[0];schedLog("pick",(job.p.kind==="due"?"到期事件":"久未联系"),job.c.name);
+ window.SCHED_BUSY=true;
+ try{await sendProactive(job.c,job.p);cfg.win.n++;schedSeen(job.c,job.sig);schedLog("send","已发出",job.c.name)}catch(e){schedLog("err","发送失败："+String(e&&e.message||e).slice(0,40),job.c.name)}
+ window.SCHED_BUSY=false
+}
+async function sendProactive(c,p){
+ const gap=schedIdleMs(c),gapTxt=gap>86400000?Math.floor(gap/86400000)+" 天":Math.max(1,Math.floor(gap/3600000))+" 小时";
+ const hist=(c.msgs||[]).filter(m=>m.t&&!m.sys).slice(-6).map(m=>({role:m.r==="user"?"user":"assistant",content:m.t}));
+ const due=p.kind==="due"?p.due:[];
+ const extra=due.length?"\n\n【必须提起的事】\n"+due.map(d=>"- "+d.text).join("\n"):"";
+ const sys=sysOf(c)+"\n\n【主动联系】现在是 "+evNow()+"，你们上一次说话是 "+gapTxt+" 前。"+(due.length?"你想就上面那件事主动找对方说话，自然提起，不要说\"提醒你\"或\"系统提示\"。":"你想主动找对方说句话，不要解释为什么突然说话，也不要提系统或时间。")+"只输出要发的那条消息正文，1-2 句，符合人设。"+extra;
+ const out=await callAI(sys,hist.length?hist:[{role:"user",content:"……"}],undefined,200,memKey(c));
+ const txt=String(out||"").trim().replace(/^["「]|["」]$/g,"");if(!txt)return;
+ c.msgs.push({r:"char",t:txt,ts:hm(),proact:1});
+ proactToday(c).n++;
+ if(!(V.n==="chat"&&V.id===c.id))c.unread=(c.unread||0)+1;
+ due.forEach(d=>{d.rec.lastPing=d.date});
+ logEv("line","chat",txt,[c.id],{sal:1,tags:[due.length?"主动-事件":"主动"]});
+ save();if(V.n==="chat"&&V.id===c.id)drawMsgs()
+}
+const SCHED_LOG=[];
+function schedLog(kind,text,who){
+ const e={t:new Date().toLocaleTimeString("zh-CN"),kind:kind,text:String(text||""),who:who||""};
+ SCHED_LOG.push(e);if(SCHED_LOG.length>120)SCHED_LOG.shift();
+ try{console.log("[sched]",e.t,kind,who||"",text)}catch(_){}
+}
+let SCHED_LAST=0;
+function tickProact(){const cfg=schedCfg();if(!cfg.on)return;if(Date.now()-SCHED_LAST<cfg.every*60000)return;SCHED_LAST=Date.now();schedTick().catch(()=>{})}
+function xBrief(ch){
+ const card=cardFor(ch),user=activeUser(),s=[];
+ const core=String((card&&(card.core||card.title))||ch.persona||"").slice(0,200);if(core)s.push("設定："+core);
+ const w=worldText(card,user,ch);if(w)s.push("世界："+String(w).slice(0,200));
+ const same=(S.chars||[]).filter(x=>(x.pid||x.name)===(ch.pid||ch.name));
+ const lines=[];same.forEach(x=>{(x.msgs||[]).filter(m=>m&&m.t).slice(-3).forEach(m=>lines.push((m.r==="user"?"ユーザー：":"自分：")+String(m.t).slice(0,40)))});
+ if(lines.length)s.push("最近の会話："+lines.join(" / "));
+ const st=(S.mem&&S.mem.struct&&S.mem.struct[memKey(ch)])||null;const ctx=st?memoryContext(st):"";if(ctx)s.push("記憶："+String(ctx).slice(0,160));
+ return s.join("\n")
+}
+async function autoTweet(force,topic){
+ if(xbusy)return;
+ if(!textReady()){if(force)toast("请先在API 接口完成文本配置");return}
+ const ac=accts().filter(z=>!z.user&&z.tw);
+ if(!ac.length){if(force)toast("没有开启发帖的账号");return}
+ xbusy=true;if(force)toast("正在生成时间线…");
+ try{
+  const X=S.x,now=Date.now(),from=Math.min(now-6e4,Math.max(X.last||now-36e5,now-9e5));
+  const trends=xTrends().slice(0,6).map(z=>z.t).join("、");
+  const nowTxt=new Date().toLocaleString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit"});
+  const lg={ja:"日语",zh:"中文"};
+  const lines=ac.map(z=>{const ch=(S.chars||[]).find(c=>"c:"+c.id===z.k);const br=ch?xBrief(ch):"";return `- ${z.name}（@${z.h}）｜${z.own?`与${z.own}的关系：${z.rel}`:"本人"}｜语言：${ch?langNames(ch):"中文"}｜人设：${z.ctx||"未设定"}｜简介：${z.bio||""}${br?"\n"+br:""}`}).join("\n");
+  const sys=`你在模拟真实的中文社交平台 X（推特）的时间线。现在是 ${nowTxt}，${new Date().getMonth()+1} 月。
+当前热搜：${trends}${topic?`\n这次的主题：${topic}`:""}
+出现的账号（彼此认识的人）：
+${lines}
+规则：
+- 必须参考每个账号下面的「最近会话」「记忆」「世界」，帖子要能看出与用户的关系和最近发生的事（例如：最近聊过的地方去了、答应过的事做了）。
+- 语言：每个账号按自己「语言」字段发帖——第一个是主语言，其余是也会的语言；主语言要占绝大多数，其他语言只在合适时自然夹一句。
+- 像真人发帖：具体的生活感、季节感、口语化。每条 20~110 字，emoji 0~2 个，话题标签最多 1 个。
+- 不需要所有人都蹭热搜：大约三分之一自然回应热搜，其余写日常或人设。
+- 账号之间可以用 @ 或共同话题轻轻互动，但不要制造大事件。
+- 共 ${X.n} 条，分给不同账号，${S.chars[0]?S.chars[0].name:"主角"} 至少 1 条。
+- 只输出 JSON 数组，前后不要写别的：[{"who":"@handle","text":"正文"}]`;
+const r=await callAI(sys,[{role:"user",content:"请写出此刻中文 X 上会刷到的帖子。"}],"X ポスト");
+  let arr=parseArr(r).filter(x=>x&&x.text);
+  if(!arr.length)throw new Error("无法解析生成结果");
+  const ts=arr.map(()=>from+Math.random()*(now-from)).sort((p,q)=>p-q);
+  arr.forEach((x,i)=>{
+   const z=ac.find(y=>y.name===x.who||y.h.toLowerCase()===String(x.who||"").replace(/^@/,"").toLowerCase())||ac.find(y=>String(x.who||"").includes(y.name));
+   if(!z)return;
+   const likes=Math.floor(Math.random()*320)+3;
+   S.tweets.push({id:"t"+now+i,who:z.k,text:String(x.text).slice(0,220),ts:Math.round(ts[i]),likes,rts:Math.floor(likes*.04)+Math.floor(Math.random()*4),rc:Math.floor(Math.random()*22)+1,views:likes*(12+hash(x.text)%26)+60,reps:[],rloaded:false,liked:false,rted:false,saved:false,trend:x.trend||""});
+   try{logEv("x","post",String(x.text||"").slice(0,180),[String(z.k).replace(/^c:/,"")],{sal:0,tags:["X"]})}catch(_){}
+  });
+  S.tweets=S.tweets.sort((p,q)=>q.ts-p.ts).slice(0,300);X.last=now;X.unread=(X.unread||0)+1;save();
+  if(V.n==="x"||V.n==="xd"||V.n==="xp")xkeep();
+  if(force)toast("タイムラインを更新しました");
+ }catch(e){if(force)toast("生成失败："+String(e.message||e).slice(0,42));S.x.last=Date.now()-S.x.every*6e4+3e5;save()}
+ xbusy=false;
+}
+function tickX(){const X=S.x;if(X.on&&S.ai.on&&S.ai.key&&Date.now()-X.last>=X.every*6e4)autoTweet()}
+
+async function genReps(t){
+ const a=acctOf(t.who),cands=netOf(t.who).slice(0,6);
+ if(!cands.length)return [];
+ if(!textReady())return fallbackReps(t,cands);
+ const trends=xTrends().slice(0,4).map(z=>z.t).join("、");
+ const lines=cands.map(c=>`- ${c.name}（@${c.h}）｜${a?"与"+a.name+"的关系："+relTo(t.who,c):"关系：知り合い"}｜人设：${c.ctx||c.bio||"未说明"}｜语言：${langNames(c)}`).join("\n");
+ const sys=`你在模拟真实社交平台 X 的评论区，不能像人工智能。原帖信息：
+作者：${a?a.name+"（@"+a.h+"）":"用户"}
+正文：${t.text}
+发布时间：${new Date(t.ts).toLocaleString("zh-CN")}
+当前热搜：${trends}
+
+可以来评论的账号（都属于作者的关系网）：
+${lines}
+
+规则：
+- 生成 3-5 条评论，每条 8-55 字，各自用自己的语言（中文账号用中文，日语账号用日语）。
+- 结合原帖的具体细节，写出不同性格的反应：共鸣、吐槽、追问、关心、调侃、接梗，不要每条都夸。
+- 评论之间可以有轻微互动（比如有人 @ 另一个人），但不要复读原帖。
+- 不要编造与原帖矛盾的重大事件。
+- 只输出 JSON 数组：[{"who":"@handle 或名字","text":"评论"}]`;
+ const r=await callAI(sys,[{role:"user",content:"请写出这些评论。"}],"X 返信");
+ let arr=parseArr(r).filter(x=>x&&x.text);
+ if(!arr.length)return fallbackReps(t,cands);
+ const all=accts(),out=[],seen=new Set();
+ arr.slice(0,5).forEach((x,i)=>{
+  const q=String(x.who||"").replace(/^@/,"").toLowerCase();
+  const z=all.find(y=>y.h.toLowerCase()===q||y.name===x.who)||cands[i%cands.length];
+  if(!z||seen.has(z.k)&&out.length>1)return;
+  seen.add(z.k);
+  out.push({id:"ar"+Date.now()+"_"+i,who:z.k,text:String(x.text).slice(0,180),ts:Math.min(Date.now()-(i+1)*23e3,t.ts+(i+1)*19*6e4),likes:Math.floor(Math.random()*96)+1});
+ });
+ return out.length?out:fallbackReps(t,cands);
+}
+function fallbackReps(t,cands){
+ const FJA=["これ、めっちゃわかる…","え、それ大丈夫？","次は一緒に行きたい！","写真見せてよ〜","今日寒かったよね。","それで？笑","うらやましい…","ちょっと待って、それ本気？","いいなあ。こっちは雨どす。","あとで電話するね。","それ絶対あとで後悔するやつ。","落ち着いて、まず深呼吸。"];
+ const FZH=["这我太懂了…","诶，没事吧？","下次一起去！","想看图～","今天好冷啊。","然后呢？哈哈","好羡慕…","等一下，你是认真的？"];
+ return cands.slice(0,3).map((c,i)=>{
+  const arr=c.lang==="zh"?FZH:FJA;
+  return {id:"fr"+hash(t.id)+"_"+i,who:c.k,text:arr[(hash(t.id)+i*2)%arr.length],ts:Math.min(Date.now()-(i+1)*17e3,t.ts+(i+1)*13*6e4),likes:Math.floor(Math.random()*40)+1};
+ });
+}
+function autoReps(id){
+ const t=S.tweets.find(x=>x.id===id);
+ if(!t||t.rloading||t.rloaded)return;
+ t.rloading=true;save();
+ genReps(t).then(rs=>{
+  t.reps=rs;t.rloaded=true;t.rloading=false;t.rc=Math.max(t.rc||0,rs.length);save();
+  if(V.n==="xd"&&V.id===id)xkeep();
+ }).catch(e=>{
+  t.reps=fallbackReps(t,netOf(t.who).slice(0,3));t.rloaded=true;t.rloading=false;save();
+  if(V.n==="xd"&&V.id===id)xkeep();
+ });
+}
+
+
 /* ==================== 提示词 / 角色卡 / 世界书 ==================== */
 function defaultPreset(){return {
  system:"你是在手机聊天软件里和用户聊天的角色。回复像真人发消息一样简短自然，一般1-3句，可用少量表情符号，不要自称人工智能，保持角色设定不变。",
@@ -2176,9 +2347,10 @@ function vLineMe(){
  if(SKIN()==="line"){
   return nav(I.back+" 好友","我的头像","","go('list',{tab:'friends'})")+`<div class="body set"><div class="big">${av(S.user,120)}<div style="font-size:calc(20px * var(--fs,1));font-weight:600">${esc(S.user.name)}</div><button class="pill" onclick="$('#file').click()">更换头像</button><input id="file" type="file" accept="image/*" hidden onchange="upUser(this)">${S.user.img?`<button class="pill danger" onclick="S.user.img=null;save();render()">移除头像图片</button>`:""}</div><div class="gf" style="text-align:center">名字、人物和其他选项请在「设置」中修改。</div></div>`
  }
+ const wx=false;
  const idn=wx?(S.user.wxId||("wxid_"+hash(S.user.name||"me").toString(36).slice(0,8))):(S.user.qqId||("qq"+hash(S.user.name||"me").toString(36).slice(0,8)));
  return nav(I.back+" "+(wx?"微信":"消息"),wx?"我":"我的","","go('list',{tab:'chat'})")+`<div class="body set" style="background:${wx?"#ededed":"#f2f3f5"}"><div class="pcard" style="display:flex;gap:14px;align-items:center;margin-top:14px"><div onclick="$('#file').click()">${av(S.user,64)}</div><div style="flex:1;min-width:0"><div style="font-size:calc(18px * var(--fs,1));font-weight:600">${esc(S.user.name||"我")}</div><div style="font-size:calc(13px * var(--fs,1));color:#9a9a9a;margin-top:4px">QQ号：${esc(idn)}</div></div><span class="chev">${I.chev}</span></div><input id="file" type="file" accept="image/*" hidden onchange="upUser(this)">
- <div class="grp"><div class="row" onclick="go('favs')"><div class="t"><b>收藏</b><span>表情包、图片与文件</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('lineme')"><div class="t"><b>朋友圈</b><span>好友动态</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('store')"><div class="t"><b>存储</b><span>占用与清理</span></div><span class="chev">${I.chev}</span></div></div><div class="grp"><div class="row" onclick="go('lset')"><div class="t"><b>设置</b></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('lbeau')"><div class="t"><b>聊天外观</b><span>气泡、页面、头像框</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('profile')"><div class="t"><b>个人资料</b><span>名字、头像、账户</span></div><span class="chev">${I.chev}</span></div></div>
+ <div class="grp"><div class="row" onclick="go('favs')"><div class="t"><b>收藏</b><span>表情包、图片与文件</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="qqDrawer()"><div class="t"><b>朋友圈</b><span>好友动态</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('store')"><div class="t"><b>存储</b><span>占用与清理</span></div><span class="chev">${I.chev}</span></div></div><div class="grp"><div class="row" onclick="go('lset')"><div class="t"><b>设置</b></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('lbeau')"><div class="t"><b>聊天外观</b><span>气泡、页面、头像框</span></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('profile')"><div class="t"><b>个人资料</b><span>名字、头像、账户</span></div><span class="chev">${I.chev}</span></div></div>
  <div class="grp"><div class="row" onclick="go('store')"><div class="t"><b>存储</b><span>占用与清理</span></div><span class="chev">${I.chev}</span></div></div><div style="height:40px"></div></div>`
 }
 function vLSet(){return nav(I.back+" "+appLabel("list"),"设置","","go('list')")+`<div class="body set"><div class="grp"><div class="row" onclick="go('lbeau')"><div class="t"><b>美化</b></div><span class="chev">${I.chev}</span></div><div class="row" onclick="go('lapi')"><div class="t"><b>API 设置</b></div><span class="chev">${I.chev}</span></div></div></div>`}
@@ -3970,7 +4142,7 @@ function delChar(){if(askGuard("确定删除该人物？",delChar,arguments))ret
 function clr(){const c=S.chars.find(x=>x.id===D.id),card=cardFor(c),u=activeUser();c.msgs=(card&&card.firstMessage)?[{r:"char",t:fillTpl(card.firstMessage,card,u),ts:hm()}]:[];save();go(V.back,{id:c.id})}
 
 /* --- ported: drawMsgs --- */
-function drawMsgs(typing,keep){const c=S.chars.find(x=>x.id===V.id),m=$("#msgs");if(!m)return;const y=m.scrollTop;m.className="bubble-"+(c.bubble||"ios");m.style.backgroundImage=c.chatWall?`url(${c.chatWall})`:"";m.style.backgroundSize="cover";m.style.backgroundPosition="center";
+function drawMsgs(typing,keep){const c=S.chars.find(x=>x.id===V.id),m=$("#msgs");if(!m)return;if(c&&!c.__busy&&!(c.__autoT>Date.now()-60000)){const _l=c.msgs.filter(x=>!x.sys).pop();if(_l&&_l.r==="user"){c.__autoT=Date.now();setTimeout(()=>{try{aiTurn(c)}catch(e){}},1500)}}const y=m.scrollTop;m.className="bubble-"+(c.bubble||"ios");m.style.backgroundImage=c.chatWall?`url(${c.chatWall})`:"";m.style.backgroundSize="cover";m.style.backgroundPosition="center";
  m.innerHTML=(c.lang==="ja"?'<div class="hint">点消息里的「翻译」可以查看中文</div>':"")+c.msgs.map((x,i)=>x.sys?`<div class="hint">${esc(x.t)}</div>`:x.r==="user"?`<div class="mr user"><div class="ts">已读<br>${x.ts||""}</div><div class="m user${x.sticker?" stk":""}" data-i="${i}">${msgBody(x,1)}</div>${av(S.user,36)}</div>`:`<div class="mr">${av(c,36)}<div class="m char${x.sticker?" stk":""}" data-i="${i}">${x.img?`<img class="chatimg" src="${esc(x.img)}" onclick="event.stopPropagation();window.open(this.src)">`:""}${msgBody(x,0)}${(c.lang==="ja"&&x.t)||(S.tts.on&&x.t)?`<div class="macts">${c.lang==="ja"&&x.t?`<button class="spk" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();tr(${i})">${x.show?"收起翻译":"翻译"}</button>`:""}${S.tts.on&&x.t?`<button class="spk" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();speakMsg(${i})">${I.speaker}朗读</button>`:""}</div>`:""}${x.show?`<div class="zh">${esc(x.zh||"")}</div>`:""}</div><div class="ts">${x.ts||""}</div></div>`).join("")+(typing?`<div class="mr">${av(c,36)}<div class="m char typ"><i></i><i></i><i></i></div></div>`:"");
  m.scrollTop=keep?y:m.scrollHeight}
 
@@ -3983,11 +4155,14 @@ function sysOf(c){
 }
 
 /* --- ported: send --- */
-async function send(){const inp=$("#in"),t=inp.value.trim();if(!t||busy)return;const c=S.chars.find(x=>x.id===V.id);
+async function send(){const inp=$("#in"),t=inp.value.trim();if(!t)return;const c=S.chars.find(x=>x.id===V.id);
  c.msgs.push({r:"user",t,ts:hm(),q:QUOTE?{who:QUOTE.who,t:QUOTE.t}:undefined});quoteClear();inp.value="";save();return aiTurn(c)}
 
 /* --- ported: aiTurn --- */
-async function aiTurn(c){if(busy)return;S.lastChat=c.id;busy=true;drawMsgs(true);let reply;
+/* 兜底回复 */
+const FALL=["嗯…","刚刚走神了，你再说一遍？","（歪头看你）","我在。","怎么了？"];
+const FJA=["うん…","ごめん、聞いてなかった","（こてん）","いるよ。","どうしたの？"];
+async function aiTurn(c){if(!c||c.__busy)return;c.__busy=true;busy=true;S.lastChat=c.id;drawMsgs(true);if(c.__wd)clearTimeout(c.__wd);c.__wd=setTimeout(()=>{c.__busy=false;busy=false;try{drawMsgs()}catch(e){}},90000);let reply;
  try{
   if(textReady()){
    const P=S.params||{},win=Math.max(2,Math.min(100,+((S.mem&&S.mem.rounds)||P.context||20)));
@@ -3995,13 +4170,13 @@ async function aiTurn(c){if(busy)return;S.lastChat=c.id;busy=true;drawMsgs(true)
    const h=list.slice(start).map(x=>({role:x.r==="user"?"user":"assistant",content:histTxt(x)}));
    if(start>0)while(h.length&&h[0].role!=="user")h.shift();
    const sys=sysOf(c)+stkPrompt(c);
-   reply=await callAI(sys,h,undefined,undefined,memKey(c))}
+   reply=await Promise.race([callAI(sys,h,undefined,undefined,memKey(c)),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),80000))])}
  }catch(e){reply=null}
- if(!reply){const F=c.lang==="ja"?FJA:FALL;reply=F[Math.floor(Math.random()*F.length)]}
+ if(!reply){let F;try{F=c.lang==="ja"?FJA:FALL}catch(e){F=null}reply=(F&&F.length)?F[Math.floor(Math.random()*F.length)]:""}
  let outText=reply,img=null;
  try{const r=await maybeChatImage(reply);outText=r.text;img=r.img}catch(e){}
  let stk=null;{const m=/\[表情[:：]\s*([^\]]+)\]/.exec(outText||"");if(m){outText=outText.replace(m[0],"").trim();stk=pickStk(c,m[1])}}
- if(outText||!stk)c.msgs.push({r:"char",t:outText,ts:hm(),img:img||undefined});if(!(V.n==="chat"&&V.id===c.id))c.unread=(c.unread||0)+1;try{logEv("line","chat",outText||"[表情包]",[c.id])}catch(e){}if(stk)c.msgs.push({r:"char",t:"",sticker:stk,ts:hm()});save();busy=false;if(V.n==="chat"&&V.id===c.id)drawMsgs();if(S.mem&&S.mem.auto&&textReady()&&c.msgs.filter(m=>m.r==="user").length%8===0)organizeMemory(c,true).catch(()=>{});
+ if(outText||!stk)c.msgs.push({r:"char",t:outText,ts:hm(),img:img||undefined});if(!(V.n==="chat"&&V.id===c.id))c.unread=(c.unread||0)+1;try{logEv("line","chat",outText||"[表情包]",[c.id])}catch(e){}if(stk)c.msgs.push({r:"char",t:"",sticker:stk,ts:hm()});save();c.__busy=false;busy=false;if(c.__wd){clearTimeout(c.__wd);c.__wd=0}const _lm=c.msgs.filter(m=>!m.sys).pop();if(_lm&&_lm.r==="user")setTimeout(()=>{try{aiTurn(c)}catch(e){}},400);if(V.n==="chat"&&V.id===c.id)drawMsgs();if(S.mem&&S.mem.auto&&textReady()&&c.msgs.filter(m=>m.r==="user").length%8===0)organizeMemory(c,true).catch(()=>{});
  if(S.tts.on&&S.tts.auto&&ttsReady()&&outText)ttsSpeak(outText).catch(()=>{})}
 
 
@@ -4048,6 +4223,8 @@ function migratePrompt(){
 /* ===== 恢复：histTxt / ensureCast / seedTester ===== */
 const histTxt=x=>{if(!x)return "";const q=x.q?("（回复「"+x.q.who+"："+x.q.t+"」）"):"";const body=x.sticker?"[表情]":(x.t||(x.img?"[图片]":"")||"");return (q+body).trim()};
 function ensureCast(){
+ if(S.pfResizeV!==1){S.pfResizeV=1;(S.ui&&S.ui.layout||[]).forEach(o=>{if(o.type==="profile"){o.w=3;o.h=4;o.x=Math.min(o.x||0,4-o.w);o.y=Math.min(o.y||0,6-o.h)}});save()}
+
  if(!Array.isArray(S.chars))S.chars=[];
  S.chars.forEach(c=>{c.rel=c.rel||[];c.bio=c.bio||"";c.msgs=c.msgs||[];c.chatWall=c.chatWall||null;c.bubble=c.bubble||"ios";if(!c.app)c.app="qq"});
  if(S.noWxV!==1){S.noWxV=1;(S.chars||[]).forEach(c=>{if(c.app==="wx")c.app="qq"});save()}
@@ -4071,3 +4248,24 @@ function seedTester(){
 
 
 
+
+/* QQ 侧边栏 */
+function qqDrawer(){
+  let d=document.getElementById('qdrawer');
+  if(d){d.remove();return}
+  const u=S.user||{};
+  d=document.createElement('div');
+  d.id='qdrawer';
+  d.className='qdrawer';
+  d.innerHTML='<div class="qd-mask" onclick="qqDrawer()"></div><div class="qd-panel">'+
+    '<div class="qd-top"><div class="qd-av">'+av(u,56)+'</div><div class="qd-info"><b>'+esc(u.name||'我')+'</b><span>'+esc('QQ号：'+(u.qqId||('qq'+hash(u.name||'me').toString(36).slice(0,8))))+'</span></div></div>'+
+    '<div class="qd-list">'+
+      '<div class="qd-row" onclick="qqDrawer();go(\'lineme\')"><b>个人资料</b><span class="chev">'+I.chev+'</span></div>'+
+      '<div class="qd-row" onclick="qqDrawer();go(\'favs\')"><b>收藏</b><span class="chev">'+I.chev+'</span></div>'+
+      '<div class="qd-row" onclick="qqDrawer();go(\'store\')"><b>存储</b><span class="chev">'+I.chev+'</span></div>'+
+      '<div class="qd-row" onclick="qqDrawer();go(\'sched\')"><b>主动消息</b><span class="chev">'+I.chev+'</span></div>'+
+      '<div class="qd-row" onclick="qqDrawer();go(\'set\')"><b>设置</b><span class="chev">'+I.chev+'</span></div>'+
+    '</div></div>';
+  document.getElementById('phone').appendChild(d);
+  requestAnimationFrame(()=>d.classList.add('on'));
+}
